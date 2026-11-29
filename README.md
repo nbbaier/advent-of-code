@@ -1,109 +1,54 @@
 # Advent of Code
 
-This repository contains solutions and a runner for Advent of Code, built with Bun and TypeScript.
-
-## Prerequisites
-
--  [Bun](https://bun.sh/) (latest version recommended)
-
-## Installation
-
-1. Clone the repository.
-2. Install dependencies:
-   ```bash
-   bun install
-   ```
+Advent of Code solutions in TypeScript, using [Rudolph](https://github.com/nbbaier/rudolph), Bun, and Vitest.
 
 ## Setup
 
-Create a `.env` file in the root directory to store your session cookie. This is required for downloading inputs and puzzle descriptions.
+Install [Bun](https://bun.sh/) (1.3.3 or later), then run `bun install`. Rudolph is pinned as a project dev dependency; a global installation is not required.
+
+For downloads, add your Advent of Code session cookie to the existing root `.env`, or create one if needed:
 
 ```env
 AOC_SESSION=your_session_cookie_here
 ```
 
+Keep the cookie private. You can optionally set `AOC_USER_AGENT` to your email address and `AOC_YEAR` to a default year. Rudolph defaults to `./aoc`; the scripts below explicitly use that directory without changing `.env`. Do not run `rudolph init` here: it can overwrite `package.json`, `.env`, and `README.md`.
+
 ## Usage
 
-The project includes several scripts to help manage and run your solutions. The CLI defaults to the current day and year if options are omitted.
-
-### Scaffolding a New Day
-
-Sets up the directory structure for a new day, creates solution files from templates, and downloads the input and puzzle description.
+Year and day are positional arguments (unlike the old `-y` and `-d` flags); omit them to use Rudolph's defaults. Day numbers are zero-padded in paths.
 
 ```bash
-bun run scaffold [-d|--day <day>] [-y|--year <year>] [-f|--force]
+# Create a day, then fill in sample.txt and index.ts
+bun run scaffold 2024 1
+
+# Run both parts against sample.txt or input.txt; optionally append 1 or 2
+bun run try 2024 1
+bun run attempt 2024 1 1
+
+# Read the cached puzzle or download it; refresh after completing part 1
+bun run read 2024 1
+bun run refresh 2024 1
 ```
 
-Options:
+Setup creates `aoc/<year>/dayNN/index.ts` and an empty `sample.txt`, and downloads `input.txt` and `puzzle.md`. It skips an existing day when `index.ts` exists. **If a day directory exists without `index.ts`, setup can overwrite its sample, input, and puzzle files.** Check the directory first; `--force` can also overwrite existing work. Downloads require `AOC_SESSION`. A failed download can leave a partially created day.
 
--  `-d, --day <day>`: Day number (1-25), defaults to current day
--  `-y, --year <year>`: Year (e.g., 2024), defaults to current year
--  `-f, --force`: Force re-download even if files exist
+`read` prints the puzzle and uses its cache unless `--force` is supplied. `refresh` always re-downloads and overwrites the puzzle, including after a part 1 submission on the website. Rudolph's other commands, including opt-in answer submission, are available with `bun --bun ./node_modules/.bin/rudolph --help`. Pass `-o ./aoc` to commands accepting an output directory if your environment overrides `OUTPUT_DIR`.
 
-Example:
+## Tests
 
-```bash
-bun run scaffold -d 1 -y 2024
-```
-
-### Running Solutions
-
-**Test against sample input:**
-Runs the solution using `sample.txt`.
-
-```bash
-bun run try [-d|--day <day>] [-y|--year <year>]
-```
-
-**Run against real input:**
-Runs the solution using `input.txt` and displays execution time.
-
-```bash
-bun run attempt [-d|--day <day>] [-y|--year <year>]
-```
-
-### Reading the Puzzle
-
-Downloads the puzzle description to `puzzle.md` if it doesn't already exist.
-
-```bash
-bun run read [-d|--day <day>] [-y|--year <year>] [-f|--force]
-```
-
-### Refreshing the Puzzle
-
-Re-downloads the puzzle description (useful after solving part 1 to see part 2).
-
-```bash
-bun run refresh [-d|--day <day>] [-y|--year <year>]
-```
-
-### Testing
-
-Run all tests using Vitest:
+Rudolph does not create Vitest files. Add `aoc/<year>/dayNN/dayNN.test.ts` manually after setup, using an existing day's test as a starting point. Update its `year` and `day` constants to load the new day's sample, put sample data in `sample.txt`, and replace the example expected answers with the puzzle's values. The shared `@/utils/test` helpers and Vitest alias remain available.
 
 ```bash
 bun run check
-```
-
-Run tests in watch mode:
-
-```bash
 bun run watch
 ```
 
-## Project Structure
+## Project structure
 
--  `src/`: Source code for the CLI and utilities
-   -  `src/commands/`: Individual command implementations
-   -  `src/utils/`: Utility functions for CLI helpers, downloading, testing, etc.
-   -  `src/templates/`: Eta templates (`.eta` files) for generating new solution runners and tests
--  `aoc/[year]/[day]/`: Generated solution files (runner, tests, input, puzzle.md, etc.)
+- `aoc/<year>/dayNN/`: solutions, tests, and puzzle files
+- `src/`: shared types and utilities used by historical solutions and tests
 
-## Templates
-
-Templates use [Eta](https://eta.js.org/) syntax. Variables are accessed via `it` (e.g., `<%= it.year %>`, `<%= it.day %>`). To customize templates, edit the `.eta` files in `src/templates/`.
-
-## \*_License_
+## License
 
 MIT

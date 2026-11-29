@@ -1,7 +1,4 @@
 import fs from "node:fs";
-import path from "node:path";
-
-import { Eta } from "eta";
 
 export * from "./solutions";
 
@@ -24,24 +21,4 @@ export function loadFile(filePath: string) {
  */
 export function getDayPath(year: string, day: string): string {
   return `./aoc/${year}/day${day.padStart(2, "0")}`;
-}
-
-/**
- * Asynchronously creates a file from an Eta template.
- *
- * @param template - The name of the template file (without extension) located in the "./aoc/templates" directory.
- * @param targetPath - The path where the generated file should be written.
- * @param context - An object containing variables to pass to the template.
- * @returns A promise that resolves when the file has been written.
- */
-export async function createFromTemplate<
-  TContext extends Record<string, unknown>,
->(template: string, targetPath: string, context?: TContext): Promise<void> {
-  const eta = new Eta({
-    views: path.resolve(import.meta.dirname, "../templates"),
-    autoEscape: false,
-  });
-
-  const output = eta.render(template, context || {});
-  await Bun.write(targetPath, output);
 }
