@@ -6,7 +6,7 @@
     "scaffold": "bun --bun rudolph setup -o ./aoc",
     "attempt": "bun --bun rudolph run input -o ./aoc",
     "read": "bun --bun rudolph puzzle -o ./aoc",
-    "refresh": "bun --bun rudolph refresh -o ./aoc",
+    "refresh": "bun --bun rudolph refresh --force -o ./aoc",
     "check": "vitest run",
     "watch": "vitest watch",
     "fix": "bun --bun ultracite fix"

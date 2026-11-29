@@ -33,11 +33,11 @@ bun run refresh 2024 1
 
 Setup creates `aoc/<year>/dayNN/index.ts` and an empty `sample.txt`, and downloads `input.txt` and `puzzle.md`. It skips an existing day when `index.ts` exists. **If a day directory exists without `index.ts`, setup can overwrite its sample, input, and puzzle files.** Check the directory first; `--force` can also overwrite existing work. Downloads require `AOC_SESSION`. A failed download can leave a partially created day.
 
-`read` prints the puzzle and uses its cache unless `--force` is supplied. `refresh` re-downloads it after part 1 is complete; `--force` bypasses that check and overwrites the puzzle. Rudolph's other commands, including opt-in answer submission, are available with `bun --bun ./node_modules/.bin/rudolph --help`. Pass `-o ./aoc` to commands accepting an output directory if your environment overrides `OUTPUT_DIR`.
+`read` prints the puzzle and uses its cache unless `--force` is supplied. `refresh` always re-downloads and overwrites the puzzle, including after a part 1 submission on the website. Rudolph's other commands, including opt-in answer submission, are available with `bun --bun ./node_modules/.bin/rudolph --help`. Pass `-o ./aoc` to commands accepting an output directory if your environment overrides `OUTPUT_DIR`.
 
 ## Tests
 
-Rudolph does not create Vitest files. Add `aoc/<year>/dayNN/dayNN.test.ts` manually after setup, using an existing day's test as a starting point. Put sample data in `sample.txt` and replace the example expected answers with the puzzle's values. The shared `@/utils/test` helpers and Vitest alias remain available.
+Rudolph does not create Vitest files. Add `aoc/<year>/dayNN/dayNN.test.ts` manually after setup, using an existing day's test as a starting point. Update its `year` and `day` constants to load the new day's sample, put sample data in `sample.txt`, and replace the example expected answers with the puzzle's values. The shared `@/utils/test` helpers and Vitest alias remain available.
 
 ```bash
 bun run check
