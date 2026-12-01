@@ -2,11 +2,11 @@
   "name": "advent-of-code",
   "type": "module",
   "scripts": {
-    "try": "bun --bun rudolph run sample -o ./aoc",
-    "scaffold": "bun --bun rudolph setup -o ./aoc",
-    "attempt": "bun --bun rudolph run input -o ./aoc",
-    "read": "bun --bun rudolph puzzle -o ./aoc",
-    "refresh": "bun --bun rudolph refresh --force -o ./aoc",
+    "scaffold": "bun --bun rudolph setup",
+    "try": "bun --bun rudolph run sample",
+    "attempt": "bun --bun rudolph run input",
+    "read": "bun --bun rudolph puzzle",
+    "refresh": "bun --bun rudolph refresh --force",
     "check": "vitest run",
     "watch": "vitest watch",
     "fix": "bun --bun ultracite fix"
