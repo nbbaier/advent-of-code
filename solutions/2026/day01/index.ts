@@ -1,8 +1,7 @@
-function inputToArray<T>(input: string, cb: (i: string) => T): T[] {
-  return input.trim().split("\n").map(cb);
-}
+import { inputToArray } from "@/utils/solutions";
+
 function p1(input: string): number | string {
-  const numbers = inputToArray(input, (i: string) => Number.parseInt(i, 10));
+  const numbers = inputToArray(input, (s) => Number.parseInt(s, 10));
   const counts = new Map<number, number>();
 
   for (const n of numbers) {
@@ -11,7 +10,7 @@ function p1(input: string): number | string {
   }
 
   const sortedCounts = [...counts.entries()]
-    .sort(([, valueA], [, valueB]) => valueB - valueA)
+    .sort(([, a], [, b]) => b - a)
     .map(([key]) => key);
 
   const topThree = sortedCounts.slice(0, 3);
@@ -22,7 +21,7 @@ function p1(input: string): number | string {
 }
 
 function p2(input: string): number | string {
-  const numbers = inputToArray(input, (i: string) => Number.parseInt(i, 10));
+  const numbers = inputToArray(input, (s) => Number.parseInt(s, 10));
   const counts = new Map<number, number>();
 
   for (const n of numbers) {

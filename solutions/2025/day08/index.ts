@@ -1,3 +1,5 @@
+import { createPairs } from "@/utils/solutions";
+
 export class UnionFind {
   private parent: number[];
   private size: number[];
@@ -76,15 +78,43 @@ function distance3d(
   );
 }
 
-function* createPairs<T>(arr: T[]): Generator<[T, T]> {
-  for (let i = 0; i < arr.length; i++) {
-    for (let j = i + 1; j < arr.length; j++) {
-      yield [arr[i], arr[j]];
-    }
+function part1(input: string): number | string {
+  const junctionBoxes = input
+    .trim()
+    .split("\n")
+    .map((p) => createPosition(p));
+
+  const pairs = [...createPairs(junctionBoxes)]
+    .map(([p1, p2]) => ({
+      pair: [p1.str, p2.str] as [string, string],
+      dist: distance3d(p1.obj, p2.obj),
+    }))
+    .sort((a, b) => a.dist - b.dist);
+
+  const connectionCount = junctionBoxes.length > 20 ? 1000 : 10;
+
+  const uf = new UnionFind(junctionBoxes.length);
+  const boxToIndex = new Map<string, number>();
+
+  for (let i = 0; i < junctionBoxes.length; i++) {
+    boxToIndex.set(junctionBoxes[i].str, i);
   }
+
+  for (const pair of pairs.slice(0, connectionCount)) {
+    const idx1 = boxToIndex.get(pair.pair[0])!;
+    const idx2 = boxToIndex.get(pair.pair[1])!;
+    uf.union(idx1, idx2);
+  }
+
+  const [largest, second, third] = uf
+    .getGroups()
+    .map((group) => group.length)
+    .sort((a, b) => b - a);
+
+  return largest * second * third;
 }
 
-function part1(input: string): number | string {
+function part2(input: string): number | string {
   const junctionBoxes = input
     .trim()
     .split("\n")
@@ -99,7 +129,6 @@ function part1(input: string): number | string {
 
   const shortestPairs = pairs.sort((a, b) => a.dist - b.dist).slice(0, 10);
 
-  console.log(shortestPairs);
   const uf = new UnionFind(junctionBoxes.length);
   const boxToIndex = new Map<string, number>();
 
@@ -111,13 +140,11 @@ function part1(input: string): number | string {
 
   for (const pair of pairs.sort((a, b) => a.dist - b.dist)) {
     latestPair = pair.pair as [string, string];
-    console.log("latest pair:", latestPair);
+
     const idx1 = boxToIndex.get(pair.pair[0])!;
     const idx2 = boxToIndex.get(pair.pair[1])!;
     uf.union(idx1, idx2);
-    console.log("union", idx1, idx2);
     groupCount = uf.getGroups().length;
-    console.log("group count:", groupCount);
     if (groupCount === 1) {
       break;
     }
@@ -125,10 +152,6 @@ function part1(input: string): number | string {
   return latestPair
     .map((p) => p.split(",")[0])
     .reduce((a, c) => a * Number(c), 1);
-}
-
-function part2(_input: string): number | string {
-  return 0;
 }
 
 export default { p1: part1, p2: part2 };

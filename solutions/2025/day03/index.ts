@@ -7,8 +7,6 @@ function part1(input: string): number | string {
     .split("\n")
     .map((line) => line.split("").map(Number));
 
-  console.log(new Set(banks.map((l) => l.length)));
-
   let total = 0;
 
   for (const bank of banks) {
@@ -52,11 +50,8 @@ function part2(input: string): number | string {
         break;
       }
     }
-    // console.log(includedBatteries.length);
     joltages.push(includedBatteries.join(""));
   }
-
-  console.log(joltages.every((joltage) => joltage.length === 12));
 
   return joltages.reduce((a, c) => a + Number(c), 0);
 }
