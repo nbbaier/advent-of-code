@@ -2,6 +2,8 @@ import fs from "node:fs";
 
 export * from "./solutions";
 
+const OUTPUT_DIR = process.env.OUTPUT_DIR || "./solutions";
+
 /**
  * Reads the content of a file synchronously and returns it as a string.
  *
@@ -20,5 +22,5 @@ export function loadFile(filePath: string) {
  * @returns The file path string for the specified day's challenge.
  */
 export function getDayPath(year: string, day: string): string {
-  return `./aoc/${year}/day${day.padStart(2, "0")}`;
+  return `./${OUTPUT_DIR}/${year}/day${day.padStart(2, "0")}`;
 }
