@@ -1,3 +1,4 @@
+import { defineSolution } from "@nbbaier/rudolph";
 import { variance } from "mathjs";
 
 import type { Board, Point } from "@/types";
@@ -5,7 +6,7 @@ import type { Board, Point } from "@/types";
 import { Robot } from "./robot";
 import { sortQudrants } from "./sortQudrants";
 
-function part1(input: string) {
+function p1(input: string) {
   const board: Board = { rows: 103, cols: 101 };
   const robots: Robot[] = input
     .trim()
@@ -31,7 +32,7 @@ function part1(input: string) {
 }
 
 // shamelessly copied from https://www.reddit.com/r/adventofcode/comments/1hdvhvu/comment/m20q56r/?utm_source=share&utm_medium=web3x&utm_name=web3xcss&utm_term=1&utm_content=share_button
-function part2(input: string) {
+function p2(input: string) {
   // return 0;
   let currentSeconds = 0;
   const board: Board = { rows: 103, cols: 101 };
@@ -82,4 +83,4 @@ function part2(input: string) {
   }
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

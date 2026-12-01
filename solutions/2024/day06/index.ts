@@ -1,3 +1,5 @@
+import { defineSolution } from "@nbbaier/rudolph";
+
 import { rightTurnMap } from "@/constants";
 import type { Cardinal, DirectionSet, Point } from "@/types";
 
@@ -163,7 +165,7 @@ function takeTurn(
   return { guard, lab, on: true };
 }
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const grid = input
     .trim()
     .split("\n")
@@ -183,8 +185,8 @@ function part1(input: string): number | string {
   return new Set(guardState.visited.map((p) => `${p.x},${p.y}`)).size;
 }
 
-function part2(_input: string) {
+function p2(_input: string) {
   return "not implemented";
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

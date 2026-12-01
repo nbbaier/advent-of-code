@@ -1,3 +1,5 @@
+import { defineSolution } from "@nbbaier/rudolph";
+
 function transpose<T>(matrix: T[][]): T[][] {
   if (!matrix.length || !matrix[0].length) {
     return [];
@@ -14,7 +16,7 @@ function transpose<T>(matrix: T[][]): T[][] {
   return result;
 }
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const problems = transpose<string>(
     input
       .trim()
@@ -35,7 +37,7 @@ function part1(input: string): number | string {
   return total;
 }
 
-function part2(input: string): number | string {
+function p2(input: string): number | string {
   const lines = input.split("\n").filter((line) => line.length > 0);
   const maxLen = Math.max(...lines.map((l) => l.length));
   const paddedLines = lines.map((line) => line.padEnd(maxLen, " "));
@@ -88,4 +90,4 @@ function part2(input: string): number | string {
     .reduce((a, c) => a + c, 0);
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

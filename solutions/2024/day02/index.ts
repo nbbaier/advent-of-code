@@ -1,10 +1,9 @@
+import { defineSolution, ints, lines } from "@nbbaier/rudolph";
+
 import { dropOne } from "@/utils";
 
 function parse(input: string) {
-  return input
-    .trim()
-    .split("\n")
-    .map((r) => r.split(" ").map((i) => Number.parseInt(i, 10)));
+  return lines(input).map(ints);
 }
 
 /**
@@ -31,7 +30,7 @@ function checkReport(report: number[]): boolean {
   return new Set(directions).size === 1;
 }
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const reports = parse(input);
 
   let count = 0;
@@ -44,7 +43,7 @@ function part1(input: string): number | string {
   return count;
 }
 
-function part2(input: string): number | string {
+function p2(input: string): number | string {
   const reports = parse(input);
 
   let count = 0;
@@ -66,4 +65,4 @@ function part2(input: string): number | string {
   return count;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

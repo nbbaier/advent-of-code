@@ -1,4 +1,5 @@
 import { Graph } from "@dagrejs/graphlib";
+import { defineSolution } from "@nbbaier/rudolph";
 
 function findAllPaths(graph: Graph, start: string, end: string): string[][] {
   const paths: string[][] = [];
@@ -70,7 +71,7 @@ function countPathsWithRequired(
   return dfs(start, new Set());
 }
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const data = input
     .trim()
     .split("\n")
@@ -90,7 +91,7 @@ function part1(input: string): number | string {
   return findAllPaths(g, "you", "out").length;
 }
 
-function part2(input: string): number | string {
+function p2(input: string): number | string {
   const data = input
     .trim()
     .split("\n")
@@ -110,4 +111,4 @@ function part2(input: string): number | string {
   return countPathsWithRequired(g, "svr", "out", new Set(["dac", "fft"]));
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

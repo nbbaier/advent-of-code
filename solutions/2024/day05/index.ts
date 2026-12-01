@@ -1,11 +1,12 @@
+import { blocks, defineSolution, lines } from "@nbbaier/rudolph";
 import toposort from "toposort";
 
 import { getMiddleIndex } from "@/utils";
 
 function parse(input: string) {
-  const contents = input.trim().split("\n\n");
-  const rules = contents[0].split("\n");
-  const updates = contents[1].split("\n").map((update) => update.split(","));
+  const [rulesBlock, updatesBlock] = blocks(input);
+  const rules = lines(rulesBlock);
+  const updates = lines(updatesBlock).map((update) => update.split(","));
   return { rules, updates };
 }
 
@@ -44,7 +45,7 @@ function checkOrder(arr: string[], rule: string): boolean | null {
   return arr.indexOf(first) < arr.indexOf(second);
 }
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const { rules, updates } = parse(input);
 
   return updates
@@ -59,7 +60,7 @@ function part1(input: string): number | string {
     );
 }
 
-function part2(input: string): number | string {
+function p2(input: string): number | string {
   const { rules, updates } = parse(input);
 
   const incorrect = updates
@@ -93,4 +94,4 @@ function part2(input: string): number | string {
     );
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

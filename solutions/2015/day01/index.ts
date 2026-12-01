@@ -1,16 +1,18 @@
+import { defineSolution } from "@nbbaier/rudolph";
+
 const symbolMap = new Map([
   ["(", 1],
   [")", -1],
 ]);
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   return input
     .split("")
     .map((sym) => symbolMap.get(sym) ?? 0)
     .reduce((a, c) => a + c, 0);
 }
 
-function part2(input: string): number | string {
+function p2(input: string): number | string {
   const instructions = input.split("").map((sym) => symbolMap.get(sym) ?? 0);
 
   let floor = 0;
@@ -27,4 +29,4 @@ function part2(input: string): number | string {
   return answer + 1;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

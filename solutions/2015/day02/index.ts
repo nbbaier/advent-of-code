@@ -1,3 +1,5 @@
+import { defineSolution } from "@nbbaier/rudolph";
+
 /**
  * Calculates the surface area of a box.
  *
@@ -54,7 +56,7 @@ function calcBow(box: { l: number; w: number; h: number }): number {
   return Object.values(box).reduce((a, c) => a * c, 1);
 }
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const boxes = input
     .trim()
     .split("\n")
@@ -68,7 +70,7 @@ function part1(input: string): number | string {
   return sqft.reduce((a, c) => a + c, 0);
 }
 
-function part2(input: string): number | string {
+function p2(input: string): number | string {
   const boxes = input
     .trim()
     .split("\n")
@@ -82,4 +84,4 @@ function part2(input: string): number | string {
     .reduce((a, c) => a + c);
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

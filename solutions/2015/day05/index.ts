@@ -1,5 +1,7 @@
-function part1(input: string): number | string {
-  const strings = input.trim().split("\n");
+import { defineSolution, lines } from "@nbbaier/rudolph";
+
+function p1(input: string): number | string {
+  const strings = lines(input);
 
   let nice = 0;
   for (const testString of strings) {
@@ -16,8 +18,8 @@ function part1(input: string): number | string {
   return nice;
 }
 
-function part2(input: string): number | string {
-  const strings = input.trim().split("\n");
+function p2(input: string): number | string {
+  const strings = lines(input);
   let nice = 0;
   for (const testString of strings) {
     // contains a pair of any two letters that appears at least twice in the string without overlapping
@@ -35,4 +37,4 @@ function part2(input: string): number | string {
   return nice;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

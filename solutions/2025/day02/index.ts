@@ -1,6 +1,8 @@
+import { defineSolution } from "@nbbaier/rudolph";
+
 import { range, repeatedSubstring } from "@/utils";
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const ids = input
     .trim()
     .split(",")
@@ -17,7 +19,7 @@ function part1(input: string): number | string {
     .reduce((a, c) => a + Number(c[0]), 0);
 }
 
-function part2(input: string): number | string {
+function p2(input: string): number | string {
   const ids = input
     .trim()
     .split(",")
@@ -31,4 +33,4 @@ function part2(input: string): number | string {
     .reduce((a, c) => a + c, 0);
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

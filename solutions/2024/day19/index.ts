@@ -1,3 +1,5 @@
+import { defineSolution } from "@nbbaier/rudolph";
+
 function parse(input: string) {
   const [patterns, _, ...designs] = input.trim().split("\n");
   return [
@@ -48,7 +50,7 @@ function countValidDesigns(
   return count;
 }
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const [patterns, designs] = parse(input);
 
   let valid = 0;
@@ -59,7 +61,7 @@ function part1(input: string): number | string {
   return valid;
 }
 
-function part2(input: string): number | string {
+function p2(input: string): number | string {
   const [patterns, designs] = parse(input);
 
   let valid = 0;
@@ -71,4 +73,4 @@ function part2(input: string): number | string {
   return valid;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

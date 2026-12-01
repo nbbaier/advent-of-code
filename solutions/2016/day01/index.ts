@@ -1,3 +1,5 @@
+import { defineSolution } from "@nbbaier/rudolph";
+
 import { arrowDirections, leftTurnMap, rightTurnMap } from "@/constants";
 import type { Cardinal, Point } from "@/types";
 
@@ -10,7 +12,7 @@ const headings: Record<Cardinal, string> = {
   l: "<",
 };
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const instructions = input
     .trim()
     .split(/[,.\s]+/)
@@ -46,8 +48,8 @@ function part1(input: string): number | string {
   return Math.abs(position.x) + Math.abs(position.y);
 }
 
-function part2(_input: string): number | string {
+function p2(_input: string): number | string {
   return 0;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

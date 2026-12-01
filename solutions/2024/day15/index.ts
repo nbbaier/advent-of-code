@@ -1,3 +1,5 @@
+import { defineSolution } from "@nbbaier/rudolph";
+
 import { arrowDirections as directions } from "@/constants";
 
 type Board = Map<string, string>;
@@ -88,7 +90,7 @@ function moveRobot(
   return { robot: [newX, newY], board };
 }
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const grid = input
     .trim()
     .split("\n\n")[0]
@@ -124,8 +126,8 @@ function part1(input: string): number | string {
   return getGPS(board).reduce((a, c) => a + c, 0);
 }
 
-function part2(_input: string): number | string {
+function p2(_input: string): number | string {
   return 0;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

@@ -1,3 +1,5 @@
+import { defineSolution } from "@nbbaier/rudolph";
+
 import { inputToArray } from "@/utils/solutions";
 
 function p1(input: string): number | string {
@@ -40,4 +42,4 @@ function p2(input: string): number | string {
     .reduce((previous, current) => previous * current, 1);
 }
 
-export default { p1, p2 };
+export default defineSolution({ p1, p2 });

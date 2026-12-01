@@ -1,3 +1,5 @@
+import { defineSolution } from "@nbbaier/rudolph";
+
 import type { Point } from "@/types";
 import { checkOutOfBounds, getNeighbors } from "@/utils";
 
@@ -31,17 +33,17 @@ function createGrid(
 const _numPad = createGrid("789\n456\n123\n.0A", (cell) => cell !== ".");
 const _dirPad = createGrid(".^A\n<v>", (cell) => cell !== ".");
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const codes = input.trim().split("\n");
 
   return codes[0];
 }
 
-function part2(_input: string): number | string {
+function p2(_input: string): number | string {
   return 0;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });
 
 function _findPaths(
   start: Point,

@@ -1,3 +1,5 @@
+import { defineSolution } from "@nbbaier/rudolph";
+
 import { addMaps, mapsAreEqual, Queue } from "@/utils/queue";
 
 type JoltageMap = Map<number, number>;
@@ -68,7 +70,7 @@ function getCombinations<T>(array: T[], n: number): T[][] {
   return result;
 }
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const machines: Machine[] = input
     .trim()
     .split("\n")
@@ -102,7 +104,7 @@ function part1(input: string): number | string {
   return total;
 }
 
-function part2(input: string): number | string {
+function p2(input: string): number | string {
   const machines: Machine[] = input
     .trim()
     .split("\n")
@@ -183,4 +185,4 @@ function part2(input: string): number | string {
   return total;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });
