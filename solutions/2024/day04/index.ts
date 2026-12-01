@@ -1,3 +1,5 @@
+import { charGrid, defineSolution } from "@nbbaier/rudolph";
+
 import { checkCorners } from "./checkCorners";
 import { checkXMAS } from "./checkXMAS";
 
@@ -12,11 +14,8 @@ export const directions = {
   ul: { dx: -1, dy: -1 }, // up-left
 };
 
-function part1(input: string): number | string {
-  const grid = input
-    .trim()
-    .split("\n")
-    .map((line) => line.split(""));
+function p1(input: string): number | string {
+  const grid = charGrid(input);
 
   let xmasCount = 0;
   const rows = grid.length;
@@ -36,11 +35,8 @@ function part1(input: string): number | string {
   return xmasCount;
 }
 
-function part2(input: string): number | string {
-  const grid = input
-    .trim()
-    .split("\n")
-    .map((line) => line.split(""));
+function p2(input: string): number | string {
+  const grid = charGrid(input);
 
   let xmasCount = 0;
   const rows = grid.length;
@@ -56,4 +52,4 @@ function part2(input: string): number | string {
   return xmasCount;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

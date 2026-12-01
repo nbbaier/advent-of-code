@@ -1,3 +1,5 @@
+import { defineSolution } from "@nbbaier/rudolph";
+
 import type { Point } from "@/types";
 import { createPairs, pairwise } from "@/utils";
 
@@ -25,7 +27,7 @@ const intersects = (c1: Point, c2: Point, line: [Point, Point]) => {
   return horizontalLineIsInside && isWithinBoxVertically;
 };
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const tiles: Point[] = input
     .trim()
     .split("\n")
@@ -41,7 +43,7 @@ function part1(input: string): number | string {
   return areas.sort((a, b) => b - a)[0];
 }
 
-function part2(input: string): number | string {
+function p2(input: string): number | string {
   const tiles: Point[] = input
     .trim()
     .split("\n")
@@ -71,4 +73,4 @@ function part2(input: string): number | string {
   return 0;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

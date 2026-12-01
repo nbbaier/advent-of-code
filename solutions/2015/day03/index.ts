@@ -1,6 +1,8 @@
+import { defineSolution } from "@nbbaier/rudolph";
+
 import { arrowDirections as directions } from "@/constants";
 
-function part1(input: string): string | number {
+function p1(input: string): string | number {
   const instructions = input.trim().split("");
   const houses = new Set<string>(["0,0"]);
 
@@ -16,7 +18,7 @@ function part1(input: string): string | number {
   return houses.size;
 }
 
-function part2(input: string): string | number {
+function p2(input: string): string | number {
   const instructions = input.trim().split("");
   const houses = new Set<string>(["0,0"]);
 
@@ -40,4 +42,4 @@ function part2(input: string): string | number {
   return houses.size;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

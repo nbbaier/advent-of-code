@@ -1,3 +1,5 @@
+import { defineSolution, lines } from "@nbbaier/rudolph";
+
 import { createPairs } from "@/utils/solutions";
 
 export class UnionFind {
@@ -78,11 +80,8 @@ function distance3d(
   );
 }
 
-function part1(input: string): number | string {
-  const junctionBoxes = input
-    .trim()
-    .split("\n")
-    .map((p) => createPosition(p));
+function p1(input: string): number | string {
+  const junctionBoxes = lines(input).map((p) => createPosition(p));
 
   const pairs = [...createPairs(junctionBoxes)]
     .map(([p1, p2]) => ({
@@ -114,11 +113,8 @@ function part1(input: string): number | string {
   return largest * second * third;
 }
 
-function part2(input: string): number | string {
-  const junctionBoxes = input
-    .trim()
-    .split("\n")
-    .map((p) => createPosition(p));
+function p2(input: string): number | string {
+  const junctionBoxes = lines(input).map((p) => createPosition(p));
 
   const pairs = [
     ...createPairs(junctionBoxes).map(([p1, p2]) => ({
@@ -154,4 +150,4 @@ function part2(input: string): number | string {
     .reduce((a, c) => a * Number(c), 1);
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

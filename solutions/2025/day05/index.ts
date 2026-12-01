@@ -1,3 +1,5 @@
+import { blocks, defineSolution, ints, lines } from "@nbbaier/rudolph";
+
 function mergeRanges(ranges: number[][]): number[][] {
   if (ranges.length === 0) {
     return [];
@@ -16,12 +18,10 @@ function mergeRanges(ranges: number[][]): number[][] {
   return merged;
 }
 
-function part1(input: string): number | string {
-  const [rangeStrings, ingredients] = input
-    .split("\n\n")
-    .map((line) => line.split("\n"));
+function p1(input: string): number | string {
+  const [rangeStrings, ingredients] = blocks(input).map(lines);
 
-  const ranges = rangeStrings.map((r) => r.split("-").map(Number));
+  const ranges = rangeStrings.map(ints);
   const fresh = ingredients.map((i) => {
     const n = Number(i);
     return ranges.map((r) => n >= r[0] && n <= r[1]).some(Boolean);
@@ -30,12 +30,12 @@ function part1(input: string): number | string {
   return fresh.filter(Boolean).length;
 }
 
-function part2(input: string): number | string {
-  const [rangeStrings] = input.split("\n\n").map((line) => line.split("\n"));
+function p2(input: string): number | string {
+  const [rangeStrings] = blocks(input).map(lines);
   const ranges = rangeStrings
     .map((r) => r.trim())
     .filter(Boolean)
-    .map((r) => r.split("-").map(Number));
+    .map(ints);
   const merged = mergeRanges(ranges);
   const totalUnique = merged.reduce<bigint>(
     (sum, [start, end]) => sum + (BigInt(end) - BigInt(start) + 1n),
@@ -44,4 +44,4 @@ function part2(input: string): number | string {
   return Number(totalUnique);
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

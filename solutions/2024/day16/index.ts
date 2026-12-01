@@ -1,3 +1,4 @@
+import { defineSolution } from "@nbbaier/rudolph";
 import { DefaultDictionary as DDict } from "typescript-collections";
 
 import type { Cardinal, Point } from "@/types";
@@ -5,7 +6,7 @@ import { createGrid, getNeighbors, includesObject } from "@/utils";
 
 const _isWall = (x: string) => x !== "#";
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const grid = createGrid(input);
   const gridEntries = [...grid.entries()];
   const startEntry = gridEntries.find(([_k, v]) => v === "S");
@@ -30,11 +31,11 @@ function part1(input: string): number | string {
   return 0; // shortestPath ? shortestPath.score : 0;
 }
 
-function part2(_input: string): number | string {
+function p2(_input: string): number | string {
   return 0;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });
 
 type State = [Point, Cardinal];
 

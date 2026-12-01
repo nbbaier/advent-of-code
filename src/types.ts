@@ -1,18 +1,4 @@
 /**
- * Represents the test data used for testing purposes.
- */
-export interface TestData {
-  name?: string;
-  input: string;
-  output: string | number;
-}
-
-/**
- * A map where the keys are strings and the values are of type `TestData`.
- */
-export type TestMap = Map<string, TestData>;
-
-/**
  * Represents a point in a 2D space.
  *
  * @property {number} x - The x-coordinate of the point.

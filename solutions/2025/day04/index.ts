@@ -1,3 +1,5 @@
+import { defineSolution } from "@nbbaier/rudolph";
+
 import { Grid } from "@/utils/grid";
 
 function getRemovableRolls(grid: Grid): string[] {
@@ -46,4 +48,4 @@ function p2(input: string): number | string {
   return totalRemoved;
 }
 
-export default { p1, p2 };
+export default defineSolution({ p1, p2 });

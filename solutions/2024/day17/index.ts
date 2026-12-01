@@ -1,3 +1,5 @@
+import { defineSolution } from "@nbbaier/rudolph";
+
 type Registers = Map<"A" | "B" | "C", number>;
 
 type Instruction = (
@@ -135,14 +137,14 @@ function runProgram(
   return outputs;
 }
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const [registers, program] = parse(input);
   return runProgram(program, registers).join(",");
 }
 
-function part2(input: string): number | string {
+function p2(input: string): number | string {
   const [registers, program] = parse(input);
   return runProgram(program, registers).join(",");
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

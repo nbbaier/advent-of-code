@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
 
-function part1(input: string): number | string {
+import { defineSolution } from "@nbbaier/rudolph";
+
+function p1(input: string): number | string {
   let n = 1;
   while (true) {
     const hash = crypto.createHash("md5").update(`${input}${n}`).digest("hex");
@@ -11,7 +13,7 @@ function part1(input: string): number | string {
   }
 }
 
-function part2(input: string): number | string {
+function p2(input: string): number | string {
   let n = 1;
   while (true) {
     const hash = crypto.createHash("md5").update(`${input}${n}`).digest("hex");
@@ -22,4 +24,4 @@ function part2(input: string): number | string {
   }
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

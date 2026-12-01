@@ -1,3 +1,3 @@
-import { runTests } from "@/utils/test";
+import { runTests } from "@nbbaier/rudolph/test";
 
-await runTests({ partOne: 186_276, partTwo: 193_050 });
+await runTests({ p1: 186_276, p2: 193_050 });

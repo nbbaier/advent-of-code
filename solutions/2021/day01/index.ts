@@ -1,5 +1,7 @@
-function part1(input: string): number | string {
-  const measurements = input.trim().split("\n").map(Number);
+import { defineSolution, ints } from "@nbbaier/rudolph";
+
+function p1(input: string): number | string {
+  const measurements = ints(input);
 
   let count = 0;
 
@@ -11,8 +13,8 @@ function part1(input: string): number | string {
   return count;
 }
 
-function part2(_input: string): number | string {
+function p2(_input: string): number | string {
   return 0;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

@@ -1,9 +1,7 @@
-function parse(input: string) {
-  return input.trim().split("\n").map(Number);
-}
+import { defineSolution, ints } from "@nbbaier/rudolph";
 
-function part1(input: string): number | string {
-  const arr = parse(input);
+function p1(input: string): number | string {
+  const arr = ints(input);
   const target = 2020;
   const answer: number[] = [];
   for (const n of arr) {
@@ -16,8 +14,8 @@ function part1(input: string): number | string {
   return answer.reduce((a, c) => a * c, 1);
 }
 
-function part2(_input: string): number | string {
+function p2(_input: string): number | string {
   return 0;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

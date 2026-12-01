@@ -1,3 +1,5 @@
+import { defineSolution, ints, lines } from "@nbbaier/rudolph";
+
 /**
  * Parses a string of data into two lists of numbers.
  *
@@ -8,21 +10,21 @@ function createLists(data: string): {
   left: number[];
   right: number[];
 } {
-  const pairs = data.trim().split("\n");
+  const pairs = lines(data);
 
   const left: number[] = [];
   const right: number[] = [];
 
   for (const pair of pairs) {
-    const splitPair = pair.split(/\s+/);
-    left.push(Number.parseInt(splitPair[0], 10));
-    right.push(Number.parseInt(splitPair[1], 10));
+    const [a, b] = ints(pair);
+    left.push(a);
+    right.push(b);
   }
 
   return { left, right };
 }
 
-function part1(input: string): number | string {
+function p1(input: string): number | string {
   const { left, right } = createLists(input);
 
   const leftSorted = left.sort();
@@ -39,7 +41,7 @@ function part1(input: string): number | string {
   return totalDifference;
 }
 
-function part2(input: string): number | string {
+function p2(input: string): number | string {
   const { left, right } = createLists(input);
 
   const total = left
@@ -49,4 +51,4 @@ function part2(input: string): number | string {
   return total;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

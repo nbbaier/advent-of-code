@@ -2,11 +2,11 @@
   "name": "advent-of-code",
   "type": "module",
   "scripts": {
-    "scaffold": "bun --bun rudolph setup",
-    "try": "bun --bun rudolph run sample",
-    "attempt": "bun --bun rudolph run input",
-    "read": "bun --bun rudolph puzzle",
-    "refresh": "bun --bun rudolph refresh --force",
+    "scaffold": "rudolph setup",
+    "try": "rudolph run sample",
+    "attempt": "rudolph run input",
+    "read": "rudolph puzzle",
+    "refresh": "rudolph refresh --force",
     "check": "vitest run",
     "watch": "vitest watch",
     "fix": "bun --bun ultracite fix"
@@ -19,7 +19,7 @@
     "vite": "^8.4.0"
   },
   "devDependencies": {
-    "@nbbaier/rudolph": "0.4.0",
+    "@nbbaier/rudolph": "0.5.0",
     "@types/bun": "^1.4.5",
     "@types/toposort": "^2.0.7",
     "oxfmt": "^0.81.0",

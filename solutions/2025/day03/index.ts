@@ -1,11 +1,10 @@
+import { charGrid, defineSolution } from "@nbbaier/rudolph";
+
 const hasLargerDigits = (array: number[], n: number) =>
   array.some((element) => element > n);
 
-function part1(input: string): number | string {
-  const banks = input
-    .trim()
-    .split("\n")
-    .map((line) => line.split("").map(Number));
+function p1(input: string): number | string {
+  const banks = charGrid(input).map((line) => line.map(Number));
 
   let total = 0;
 
@@ -21,11 +20,8 @@ function part1(input: string): number | string {
   return total;
 }
 
-function part2(input: string): number | string {
-  const banks = input
-    .trim()
-    .split("\n")
-    .map((line) => line.split("").map(Number));
+function p2(input: string): number | string {
+  const banks = charGrid(input).map((line) => line.map(Number));
 
   const joltages: string[] = [];
 
@@ -56,4 +52,4 @@ function part2(input: string): number | string {
   return joltages.reduce((a, c) => a + Number(c), 0);
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });

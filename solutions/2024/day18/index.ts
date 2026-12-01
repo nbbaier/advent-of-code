@@ -1,9 +1,11 @@
-function part1(_input: string): number | string {
+import { defineSolution } from "@nbbaier/rudolph";
+
+function p1(_input: string): number | string {
   return 0;
 }
 
-function part2(_input: string): number | string {
+function p2(_input: string): number | string {
   return 0;
 }
 
-export default { p1: part1, p2: part2 };
+export default defineSolution({ p1, p2 });
