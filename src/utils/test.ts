@@ -1,6 +1,10 @@
-import { expect, test } from "vitest";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-import type { TestData, TestMap } from "../types";
+import { expect, test, describe } from "vitest";
+
+import type { TestData, TestMap } from "@/types";
+import { loadFile } from "@/utils";
 
 /**
  * Creates a map of test data from an array of examples.
@@ -51,5 +55,60 @@ export function createTestSet(
   return test.each([...testMap.keys()])("%s", (key) => {
     const { input, output } = testMap.get(key) as TestData;
     expect(partFn(input)).toEqual(output);
+  });
+}
+
+function callerDirectory(): string {
+  const originalPrepare = Error.prepareStackTrace;
+  try {
+    Error.prepareStackTrace = (_error, stack) => stack;
+    const error = new Error(
+      "Unable to resolve the directory runTests was called from"
+    );
+    Error.captureStackTrace(error, runTests);
+    const stack = error.stack as unknown as {
+      getFileName: () => string | null;
+    }[];
+    const fileName = stack[0]?.getFileName();
+    if (!fileName) {
+      throw new Error(
+        "Unable to resolve the directory runTests was called from"
+      );
+    }
+    const filePath = fileName.startsWith("file:")
+      ? fileURLToPath(fileName)
+      : fileName;
+    return path.dirname(filePath);
+  } finally {
+    Error.prepareStackTrace = originalPrepare;
+  }
+}
+
+export async function runTests({
+  partOne,
+  partTwo,
+  sampleFilename = "sample.txt",
+}: {
+  partOne: number | string;
+  partTwo: number | string;
+  sampleFilename?: string;
+}) {
+  const dirname = callerDirectory();
+  const day = Number.parseInt(path.basename(dirname).slice(3), 10);
+  const input = loadFile(path.resolve(dirname, sampleFilename));
+  const solutionModule = await import(
+    pathToFileURL(path.join(dirname, "index.ts")).href
+  );
+  const solution = solutionModule.default as {
+    p1?: (input: string) => string | number;
+    p2?: (input: string) => string | number;
+  };
+
+  const t1 = createTestMap([{ name: `part 1`, input, output: partOne }]);
+  const t2 = createTestMap([{ name: `part 2`, input, output: partTwo }]);
+
+  describe(`day ${day}`, () => {
+    createTestSet(t1, solution, "p1");
+    createTestSet(t2, solution, "p2");
   });
 }

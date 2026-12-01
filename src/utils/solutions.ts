@@ -1,4 +1,5 @@
 import type { Point } from "@/types";
+
 /**
  * Generates an array of arrays, each missing one element from the original array.
  *
@@ -74,7 +75,7 @@ export function popFromSet<T>(set: Set<T>): T | undefined {
  *
  * @param {number} start - The starting number.
  * @param {number} end - The ending number.
- * @returns An array of numbers from start to end.
+ * @returns {number[]} An array of numbers from start to end.
  */
 export function range(start: number, end: number): number[] {
   return Array.from({ length: end - start + 1 }, (_, i) => start + i);
@@ -84,7 +85,7 @@ export function range(start: number, end: number): number[] {
  * Checks if a string is a repeated substring.
  *
  * @param {string} s - The string to check.
- * @returns {boolean}True if the string is a repeated substring.
+ * @returns {boolean} True if the string is a repeated substring.
  */
 export function repeatedSubstring(s: string): boolean {
   return (s + s).slice(1, -1).includes(s);
@@ -97,7 +98,7 @@ export function repeatedSubstring(s: string): boolean {
  * @param y - The y-coordinate to check.
  * @param rows - The number of rows in the grid.
  * @param cols - The number of columns in the grid.
- * @returns `true` if the coordinates are out of bounds, `false` otherwise.
+ * @returns {boolean} `true` if the coordinates are out of bounds, `false` otherwise.
  */
 export function checkOutOfBounds(
   x: number,
@@ -161,6 +162,13 @@ export function createGrid(
   return grid;
 }
 
+export function inputToArray<T>(
+  input: string,
+  cb: (s: string) => T = (s) => s as unknown as T
+): T[] {
+  return input.trim().split("\n").map(cb);
+}
+
 export function* createPairs<T>(arr: T[]): Generator<[T, T]> {
   for (let i = 0; i < arr.length; i++) {
     for (let j = i + 1; j < arr.length; j++) {
@@ -171,9 +179,8 @@ export function* createPairs<T>(arr: T[]): Generator<[T, T]> {
 
 /**
  * Creates an iterator that returns consecutive, overlapping pairs from an iterable.
- * Available natively in Python 3.10+ as itertools.pairwise().
  *
- * @param iterable The input array or iterable to pair up.
+ * @param {Iterable<T>} iterable - The input array or iterable to pair up.
  * @returns A generator that yields [T, T] tuples (arrays).
  */
 export function* pairwise<T>(iterable: Iterable<T>): Generator<[T, T]> {

@@ -81,4 +81,4 @@ export type DirectionSet = Partial<Record<DirLabel, Direction>>;
  * Represents the cardinal directions by omitting the diagonal directions
  * ("ur", "dl", "dr", "ul") from the DirLabel type.
  */
-export type Cardinal = Omit<DirLabel, "ur" | "dl" | "dr" | "ul">;
+export type Cardinal = Exclude<DirLabel, "ur" | "dl" | "dr" | "ul">;
