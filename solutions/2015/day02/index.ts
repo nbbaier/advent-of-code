@@ -1,4 +1,4 @@
-import { defineSolution } from "@nbbaier/rudolph";
+import { defineSolution, lines } from "@nbbaier/rudolph";
 
 /**
  * Calculates the surface area of a box.
@@ -57,13 +57,10 @@ function calcBow(box: { l: number; w: number; h: number }): number {
 }
 
 function p1(input: string): number | string {
-  const boxes = input
-    .trim()
-    .split("\n")
-    .map((line) => {
-      const [l, w, h] = line.split("x").map(Number);
-      return { l, w, h };
-    });
+  const boxes = lines(input).map((line) => {
+    const [l, w, h] = line.split("x").map(Number);
+    return { l, w, h };
+  });
 
   const sqft = boxes.map((box) => calcSurfaceArea(box) + calcSlack(box));
 
@@ -71,13 +68,10 @@ function p1(input: string): number | string {
 }
 
 function p2(input: string): number | string {
-  const boxes = input
-    .trim()
-    .split("\n")
-    .map((line) => {
-      const [l, w, h] = line.split("x").map(Number);
-      return { l, w, h };
-    });
+  const boxes = lines(input).map((line) => {
+    const [l, w, h] = line.split("x").map(Number);
+    return { l, w, h };
+  });
 
   return boxes
     .map((box) => calcBow(box) + calcPerimeter(box))

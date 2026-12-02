@@ -4,7 +4,8 @@ function rotate(
   pos: number,
   r: string
 ): { position: number; crossings: number } {
-  const shift = r.at(0) === "R" ? Number(r.slice(1)) : -Number(r.slice(1));
+  const direction = r.at(0) === "R" ? 1 : -1;
+  const shift = direction * Number(r.slice(1));
   const newPos = pos + (shift % 100);
 
   const crossings =

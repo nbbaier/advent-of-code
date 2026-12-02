@@ -1,6 +1,7 @@
-import { defineSolution } from "@nbbaier/rudolph";
+import { blocks, defineSolution } from "@nbbaier/rudolph";
 
 import { arrowDirections as directions } from "@/constants";
+import { chars, createGrid } from "@/utils";
 
 type Board = Map<string, string>;
 
@@ -91,31 +92,11 @@ function moveRobot(
 }
 
 function p1(input: string): number | string {
-  const grid = input
-    .trim()
-    .split("\n\n")[0]
-    .split("\n")
-    .map((line) => line.split(""));
-  const sequence = input.trim().split("\n\n")[1].replaceAll("\n", "").split("");
-
-  const rows = grid.length;
-  const cols = grid[0].length;
-  let board = new Map<string, string>();
-
-  let robot = [0, 0];
-
-  for (let x = 0; x < cols; x++) {
-    for (let y = 0; y < rows; y++) {
-      const type = grid[y][x];
-      if (type === "@") {
-        robot = [robot[0] + x, robot[1] + y];
-      }
-      const cellKey = `${x},${y}`;
-      if (!board.get(cellKey)) {
-        board.set(cellKey, type);
-      }
-    }
-  }
+  const [g, s] = blocks(input);
+  const sequence = chars(s.replaceAll("\n", ""));
+  let board = createGrid(g);
+  const robotKey = [...board.entries()].find(([, type]) => type === "@")?.[0];
+  let robot = robotKey?.split(",").map(Number) ?? [0, 0];
 
   for (const instruction of sequence) {
     const { robot: r, board: b } = moveRobot(robot, board, instruction);

@@ -1,4 +1,32 @@
+import { charGrid } from "@nbbaier/rudolph";
+
 import type { Point } from "@/types";
+
+function toPointMap(
+  cells: string[][],
+  fn: (cell: string) => boolean
+): Map<string, string> {
+  const grid = new Map<string, string>();
+
+  for (let y = 0; y < cells.length; y++) {
+    const row = cells[y];
+    for (let x = 0; x < row.length; x++) {
+      const value = row[x];
+      if (fn(value)) {
+        grid.set(`${x},${y}`, value);
+      }
+    }
+  }
+
+  return grid;
+}
+
+export function createGrid(
+  input: string,
+  fn: (cell: string) => boolean = (_cell) => true
+): Map<string, string> {
+  return toPointMap(charGrid(input), fn);
+}
 
 export class Grid {
   data: string;
@@ -7,55 +35,17 @@ export class Grid {
   cols: number;
 
   constructor(input: string) {
+    const cells = charGrid(input);
     this.data = input;
-    this.points = this.createGrid(input);
-    this.rows = this.getRows(input);
-    this.cols = this.getCols(input);
+    this.points = toPointMap(cells, () => true);
+    this.rows = cells.length;
+    this.cols = cells[0]?.length ?? 0;
   }
 
   clone(): Grid {
     const cloned = new Grid(this.data);
     cloned.points = new Map(this.points);
     return cloned;
-  }
-
-  private createGrid(
-    input: string,
-    fn: (cell: string) => boolean = (_cell) => true
-  ): Map<string, string> {
-    const data: string[][] = input
-      .trim()
-      .split("\n")
-      .map((line) => line.split(""));
-
-    const grid = new Map<string, string>();
-
-    for (let y = 0; y < data.length; y++) {
-      for (let x = 0; x < data[0].length; x++) {
-        const key = `${x},${y}`;
-        const value = data[y][x];
-
-        if (fn(value)) {
-          grid.set(key, value);
-        }
-      }
-    }
-
-    return grid;
-  }
-
-  private getRows(input: string) {
-    return input
-      .trim()
-      .split("\n")
-      .map((line) => line.split("")).length;
-  }
-
-  private getCols(input: string) {
-    return input
-      .trim()
-      .split("\n")
-      .map((line) => line.split(""))[0].length;
   }
 
   private stringToPoint(key: string): Point {

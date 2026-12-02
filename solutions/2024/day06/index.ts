@@ -1,4 +1,4 @@
-import { defineSolution } from "@nbbaier/rudolph";
+import { defineSolution, charGrid } from "@nbbaier/rudolph";
 
 import { rightTurnMap } from "@/constants";
 import type { Cardinal, DirectionSet, Point } from "@/types";
@@ -146,30 +146,23 @@ function takeTurn(
   const newKey = `${newPoint.x},${newPoint.y}`;
   const nextCell = lab.cells.get(newKey);
 
-  // Handle three possible scenarios:
-  // 1. Guard would move off the lab
   if (nextCell === undefined) {
     guard.visited.push(startCell.coord);
     return { guard, lab, on: false };
   }
 
-  // 2. Next cell is empty - move forward
   if (!nextCell.obstacle) {
     guard.visited.push(startCell.coord);
     guard.position = newPoint;
     return { guard, lab, on: true };
   }
 
-  // 3. Hit an obstacle - rotate 90 degrees clockwise
   guard.facing = rightTurnMap.get(guard.facing) as Cardinal;
   return { guard, lab, on: true };
 }
 
 function p1(input: string): number | string {
-  const grid = input
-    .trim()
-    .split("\n")
-    .map((line) => line.split(""));
+  const grid = charGrid(input);
 
   let labState = createLab({ grid });
   let guardState = initializeGuard(labState);
@@ -185,8 +178,8 @@ function p1(input: string): number | string {
   return new Set(guardState.visited.map((p) => `${p.x},${p.y}`)).size;
 }
 
-function p2(_input: string) {
-  return "not implemented";
+function p2(_input: string): number | string {
+  return 0;
 }
 
 export default defineSolution({ p1, p2 });

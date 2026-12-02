@@ -1,4 +1,4 @@
-import { defineSolution } from "@nbbaier/rudolph";
+import { defineSolution, lines } from "@nbbaier/rudolph";
 
 import type { Point } from "@/types";
 import { createPairs, pairwise } from "@/utils";
@@ -28,9 +28,7 @@ const intersects = (c1: Point, c2: Point, line: [Point, Point]) => {
 };
 
 function p1(input: string): number | string {
-  const tiles: Point[] = input
-    .trim()
-    .split("\n")
+  const tiles: Point[] = lines(input)
     .map((p) => p.split(",").map(Number))
     .map(([x, y]) => ({ x, y }));
 
@@ -44,9 +42,7 @@ function p1(input: string): number | string {
 }
 
 function p2(input: string): number | string {
-  const tiles: Point[] = input
-    .trim()
-    .split("\n")
+  const tiles: Point[] = lines(input)
     .map((p) => p.split(",").map(Number))
     .map(([x, y]) => ({ x, y }));
 
@@ -59,12 +55,12 @@ function p2(input: string): number | string {
     }))
     .sort((a, b) => b.area - a.area);
 
-  const lines = [...pairwise([...tiles, tiles[0]])];
+  const linePairs = [...pairwise([...tiles, tiles[0]])];
 
   for (const r of [...areas]) {
     const [c1, c2] = r.corners;
     const { area } = r;
-    const outside = lines.map((l) => intersects(c1, c2, l)).some((t) => t);
+    const outside = linePairs.map((l) => intersects(c1, c2, l)).some((t) => t);
     if (outside) {
       continue;
     }

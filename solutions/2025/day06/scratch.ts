@@ -1,3 +1,5 @@
+import { chars } from "@/utils";
+
 function transpose<T>(matrix: T[][]): T[][] {
   if (!matrix.length || !matrix[0].length) {
     return [];
@@ -20,9 +22,9 @@ const input = `123 328  51 64
 *   +   *   +  
 `;
 
-const lines = input.split("\n").filter((line) => line.length > 0);
-const maxLen = Math.max(...lines.map((l) => l.length));
-const paddedLines = lines.map((line) => line.padEnd(maxLen, " "));
+const splitLines = input.split("\n").filter((line) => line.length > 0);
+const maxLen = Math.max(...splitLines.map((l) => l.length));
+const paddedLines = splitLines.map((line) => line.padEnd(maxLen, " "));
 
 const isWhitespaceColumn: boolean[] = [];
 for (let i = 0; i < maxLen; i++) {
@@ -56,7 +58,7 @@ const problems = transpose<string>(
 console.log(
   problems.reverse().map((l) => ({
     operation: (l.pop() as string).trim(),
-    numbers: transpose(l.map((n) => n.split("")))
+    numbers: transpose(l.map(chars))
       .map((m) => m.join("").trim())
       .map(Number),
   }))

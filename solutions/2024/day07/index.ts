@@ -1,4 +1,6 @@
-import { defineSolution } from "@nbbaier/rudolph";
+import { defineSolution, lines } from "@nbbaier/rudolph";
+
+import { chars } from "@/utils";
 
 /**
  * Represents a problem with an input and expected output.
@@ -47,16 +49,13 @@ function evalExpr(input: number[], opSet: string[]): number {
  * @returns An array of Problem objects, each containing an output number and an array of input numbers.
  */
 function parse(input: string): Problem[] {
-  return input
-    .trim()
-    .split("\n")
-    .map((line) => {
-      const [output, input] = line.split(":");
-      return {
-        input: input.trim().split(" ").map(Number),
-        output: Number(output),
-      };
-    });
+  return lines(input).map((line) => {
+    const [output, input] = line.split(":");
+    return {
+      input: input.trim().split(" ").map(Number),
+      output: Number(output),
+    };
+  });
 }
 
 /**
@@ -86,9 +85,7 @@ function generateOpSets(n: number): string[][] {
   const combinations: string[][] = [];
   for (let i = 0; i < totalCombinations; i++) {
     const binary = i.toString(2).padStart(operators, "0");
-    const opCombination = binary
-      .split("")
-      .map((bit) => (bit === "0" ? "*" : "+"));
+    const opCombination = chars(binary).map((bit) => (bit === "0" ? "*" : "+"));
     combinations.push(opCombination);
   }
 
@@ -126,7 +123,7 @@ function generateTernaryOpSets(n: number): string[][] {
   const combinations: string[][] = [];
   for (let i = 0; i < totalCombinations; i++) {
     const ternary = i.toString(3).padStart(operators, "0");
-    const opCombination = ternary.split("").map((digit) => {
+    const opCombination = chars(ternary).map((digit) => {
       switch (digit) {
         case "0": {
           return "*";

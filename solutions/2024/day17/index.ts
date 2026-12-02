@@ -1,4 +1,4 @@
-import { defineSolution } from "@nbbaier/rudolph";
+import { defineSolution, lines } from "@nbbaier/rudolph";
 
 type Registers = Map<"A" | "B" | "C", number>;
 
@@ -25,7 +25,7 @@ function getComboValue(registers: Registers, operand: number): number {
 }
 
 function parse(input: string): [Registers, number[]] {
-  const [A, B, C, _, raw] = input.trim().split("\n");
+  const [A, B, C, _, raw] = lines(input);
   const registers: Registers = new Map([
     ["A", Number(A.split(":")[1].trim())],
     ["B", Number(B.split(":")[1].trim())],

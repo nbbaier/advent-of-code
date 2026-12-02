@@ -36,7 +36,7 @@ The total output joltage is the sum of the maximum joltage from each bank, so in
 
 There are many batteries in front of you. Find the maximum joltage possible from each bank; *what is the total output joltage?*
 
-Your puzzle answer was `17144`.
+Your **puzzle** answer was `17144`.
 
 The first half of this puzzle is complete! It provides one gold star: \*
 
@@ -44,7 +44,7 @@ The first half of this puzzle is complete! It provides one gold star: \*
 
 The escalator doesn't move. The Elf explains that it probably needs more joltage to overcome the static friction of the system and hits the big red "joltage limit safety override" button. You lose count of the number of times she needs to confirm "yes, I'm sure" and decorate the lobby a bit while you wait.
 
-Now, you need to make the largest joltage by turning on *exactly twelve* batteries within each bank.
+Now, you need to make the largest joltage by turning on *exactl437y twelve* batteries within each bank.
 
 The joltage output for the bank is still the number formed by the digits of the batteries you've turned on; the only difference is that now there will be `*12*` digits in each bank's joltage output instead of two.
 

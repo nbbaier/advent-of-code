@@ -1,19 +1,20 @@
 import { defineSolution } from "@nbbaier/rudolph";
 
+import { chars } from "@/utils";
+
 const symbolMap = new Map([
   ["(", 1],
   [")", -1],
 ]);
 
 function p1(input: string): number | string {
-  return input
-    .split("")
+  return chars(input)
     .map((sym) => symbolMap.get(sym) ?? 0)
     .reduce((a, c) => a + c, 0);
 }
 
 function p2(input: string): number | string {
-  const instructions = input.split("").map((sym) => symbolMap.get(sym) ?? 0);
+  const instructions = chars(input).map((sym) => symbolMap.get(sym) ?? 0);
 
   let floor = 0;
   let answer = 0;

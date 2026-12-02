@@ -1,40 +1,13 @@
-import { defineSolution } from "@nbbaier/rudolph";
+import { defineSolution, lines } from "@nbbaier/rudolph";
 
 import type { Point } from "@/types";
-import { checkOutOfBounds, getNeighbors } from "@/utils";
-
-function createGrid(
-  input: string,
-  fn: (cell: string) => boolean = (_cell) => true
-) {
-  const data: string[][] = input
-    .trim()
-    .split("\n")
-    .map((line) => line.split(""));
-
-  const grid = new Map<string, string>();
-
-  for (let y = 0; y < data.length; y++) {
-    for (let x = 0; x < data[0].length; x++) {
-      const value = JSON.stringify({ x, y }); //`${x},${y}`;
-      const key = data[y][x];
-
-      if (fn(key)) {
-        if (!grid.get(key)) {
-          grid.set(key, value);
-        }
-      }
-    }
-  }
-
-  return grid;
-}
+import { checkOutOfBounds, createGrid, getNeighbors } from "@/utils";
 
 const _numPad = createGrid("789\n456\n123\n.0A", (cell) => cell !== ".");
 const _dirPad = createGrid(".^A\n<v>", (cell) => cell !== ".");
 
 function p1(input: string): number | string {
-  const codes = input.trim().split("\n");
+  const codes = lines(input);
 
   return codes[0];
 }

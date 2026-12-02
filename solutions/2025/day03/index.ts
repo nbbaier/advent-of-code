@@ -1,6 +1,6 @@
 import { charGrid, defineSolution } from "@nbbaier/rudolph";
 
-const hasLargerDigits = (array: number[], n: number) =>
+const hasLargerDigits = (array: number[], n: number): boolean =>
   array.some((element) => element > n);
 
 function p1(input: string): number | string {
@@ -26,27 +26,33 @@ function p2(input: string): number | string {
   const joltages: string[] = [];
 
   for (const bank of banks) {
-    const includedBatteries: string[] = [];
-    for (let i = 0; i <= bank.length - 1; i++) {
-      const digit = bank[i];
-      const remainingPositions = bank.slice(i).length;
-      const needed = 12 - includedBatteries.length;
-      const positionsToCheck = bank.slice(i + 1);
-      const remainingCheck = remainingPositions - 1 >= needed;
-      const hasLargerDigitsCheck = hasLargerDigits(positionsToCheck, digit);
-      const skip =
-        (bank[i + 1] > bank[i] ||
-          (bank[i + 1] === bank[i] && hasLargerDigitsCheck)) &&
-        remainingCheck;
-      if (!skip) {
-        includedBatteries.push(digit.toString());
-      }
+    const chosenDigits: number[] = [];
+    for (let i = 0; i < bank.length; i++) {
+      if (chosenDigits.length === 0) {
+        chosenDigits.push(bank[i]);
 
-      if (includedBatteries.length === 12) {
-        break;
+        continue;
+      }
+      let lastDigit = chosenDigits.at(-1) ?? 0;
+      const newDigit = bank[i];
+      const availableDigits = bank.slice(i).length;
+
+      while (
+        lastDigit < newDigit &&
+        availableDigits > 12 - chosenDigits.length
+      ) {
+        chosenDigits.pop();
+        if (chosenDigits.length === 0) {
+          break;
+        }
+        lastDigit = chosenDigits.at(-1) as number;
+      }
+      if (chosenDigits.length < 12) {
+        chosenDigits.push(newDigit);
       }
     }
-    joltages.push(includedBatteries.join(""));
+    console.log(chosenDigits.join(""), chosenDigits.length);
+    joltages.push(chosenDigits.join(""));
   }
 
   return joltages.reduce((a, c) => a + Number(c), 0);

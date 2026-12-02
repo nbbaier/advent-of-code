@@ -1,4 +1,8 @@
+import { lines } from "@nbbaier/rudolph";
+
 import type { Point } from "@/types";
+
+const TRAILING_NEWLINES = /(?:\r?\n)+$/;
 
 /**
  * Generates an array of arrays, each missing one element from the original array.
@@ -28,15 +32,6 @@ export function getMiddleIndex<T>(arr: T[]): number | null {
 }
 
 /**
- * Delays the execution of code for a specified number of milliseconds.
- *
- * @param ms - The number of milliseconds to delay.
- * @returns A promise that resolves after the specified delay.
- */
-export const delay = (ms: number) =>
-  new Promise((resolve) => setTimeout(resolve, ms));
-
-/**
  * Checks if an array contains an object matching specific keys.
  *
  * @template T - The type of objects in the array.
@@ -51,23 +46,6 @@ export function includesObject<T extends object>(
   keys: (keyof T)[] = Object.keys(obj) as (keyof T)[]
 ): boolean {
   return arr.some((item) => keys.every((key) => item[key] === obj[key]));
-}
-
-/**
- * Removes and returns a random element from a Set.
- *
- * @template T - The type of elements in the set.
- * @param set - The set to pop from.
- * @returns The removed element, or undefined if the set is empty.
- */
-export function popFromSet<T>(set: Set<T>): T | undefined {
-  if (set.size < 1) {
-    return undefined;
-  }
-  const items = [...set];
-  const item = items[Math.floor(Math.random() * items.length)];
-  set.delete(item);
-  return item;
 }
 
 /**
@@ -137,36 +115,8 @@ export function getNeighbors(
   }));
 }
 
-export function createGrid(
-  input: string,
-  fn: (cell: string) => boolean = (_cell) => true
-): Map<string, string> {
-  const data: string[][] = input
-    .trim()
-    .split("\n")
-    .map((line) => line.split(""));
-
-  const grid = new Map<string, string>();
-
-  for (let y = 0; y < data.length; y++) {
-    for (let x = 0; x < data[0].length; x++) {
-      const key = `${x},${y}`;
-      const value = data[y][x];
-
-      if (fn(value)) {
-        grid.set(key, value);
-      }
-    }
-  }
-
-  return grid;
-}
-
-export function inputToArray<T>(
-  input: string,
-  cb: (s: string) => T = (s) => s as unknown as T
-): T[] {
-  return input.trim().split("\n").map(cb);
+export function inputToArray<T>(input: string, cb: (s: string) => T): T[] {
+  return lines(input).map(cb);
 }
 
 export function* createPairs<T>(arr: T[]): Generator<[T, T]> {
@@ -201,4 +151,9 @@ export function* pairwise<T>(iterable: Iterable<T>): Generator<[T, T]> {
     prev = curr;
     curr = iterator.next();
   }
+}
+
+export function chars(input: string) {
+  const body = input.replace(TRAILING_NEWLINES, "");
+  return body.split("");
 }

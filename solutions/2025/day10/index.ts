@@ -1,14 +1,22 @@
-import { defineSolution } from "@nbbaier/rudolph";
+import { defineSolution, lines } from "@nbbaier/rudolph";
 
-import { addMaps, mapsAreEqual, Queue } from "@/utils/queue";
+import { chars } from "@/utils";
 
-type JoltageMap = Map<number, number>;
 type Machine = ReturnType<typeof createMachine>;
+type BtnState = "." | "#";
+interface Rational {
+  n: bigint;
+  d: bigint;
+}
 
-const applyBtn = (btn: number[], initialState: string[]) => {
+const applyBtn = (btn: number[], initialState: BtnState[]) => {
   const state = initialState;
+  const stateMap = new Map<BtnState, BtnState>([
+    [".", "#"],
+    ["#", "."],
+  ]);
   for (const i of btn) {
-    state[i] = state[i] === "." ? "#" : ".";
+    state[i] = stateMap.get(state[i]) as BtnState;
   }
   return state;
 };
@@ -29,11 +37,12 @@ function createMachine(input: string[]) {
     [];
 
   const targetLightsStr = input[0].replaceAll(/\[|\]/g, "");
+
   return {
     buttons,
     buttonArray,
-    initialLights: targetLightsStr.replaceAll("#", ".").split(""),
-    targetLights: targetLightsStr.split(""),
+    initialLights: chars(targetLightsStr.replaceAll("#", ".")) as BtnState[],
+    targetLights: chars(targetLightsStr) as BtnState[],
     targetJoltages: new Map(jStr.map((j, i) => [i, j])),
     initialJoltages: new Map(jStr.map((_, i) => [i, 0])),
     targetStr: jStr.join(","),
@@ -46,9 +55,11 @@ function getCombinations<T>(array: T[], n: number): T[][] {
   if (n === 0) {
     return [[]];
   }
+
   if (n > array.length) {
     return [];
   }
+
   if (n === array.length) {
     return [array];
   }
@@ -71,9 +82,7 @@ function getCombinations<T>(array: T[], n: number): T[][] {
 }
 
 function p1(input: string): number | string {
-  const machines: Machine[] = input
-    .trim()
-    .split("\n")
+  const machines: Machine[] = lines(input)
     .map((line) => line.split(" "))
     .map(createMachine);
 
@@ -104,82 +113,154 @@ function p1(input: string): number | string {
   return total;
 }
 
-function p2(input: string): number | string {
-  const machines: Machine[] = input
-    .trim()
-    .split("\n")
-    .map((line) => line.split(" "))
-    .map(createMachine);
+function gcd(a: bigint, b: bigint): bigint {
+  let x = a < 0n ? -a : a;
+  let y = b < 0n ? -b : b;
+  while (y !== 0n) {
+    const next = x % y;
+    x = y;
+    y = next;
+  }
+  return x;
+}
 
-  function step(
-    queue: Queue<{ joltages: JoltageMap; distance: number }>,
-    visited: Set<string>,
-    machine: Machine,
-    stats: { statesExplored: number; maxQueueSize: number }
-  ) {
-    const { targetJoltages } = machine;
-    const targetValues = [...targetJoltages.values()];
+function rat(n: bigint, d: bigint = 1n): Rational {
+  const numerator = d < 0n ? -n : n;
+  const denominator = d < 0n ? -d : d;
+  const divisor = gcd(numerator, denominator);
+  return { n: numerator / divisor, d: denominator / divisor };
+}
 
-    const next = queue.dequeue();
-    if (!next) {
+function subRat(a: Rational, b: Rational): Rational {
+  return rat(a.n * b.d - b.n * a.d, a.d * b.d);
+}
+
+function mulRat(a: Rational, b: Rational): Rational {
+  return rat(a.n * b.n, a.d * b.d);
+}
+
+function divRat(a: Rational, b: Rational): Rational {
+  return rat(a.n * b.d, a.d * b.n);
+}
+
+function fewestPresses(buttons: number[][], target: number[]): number {
+  const counters = target.length;
+  const buttonCount = buttons.length;
+  const zero = rat(0n);
+  const one = rat(1n);
+
+  const matrix = target.map((value, counter) => {
+    const row = Array.from({ length: buttonCount + 1 }, () => zero);
+    for (let button = 0; button < buttonCount; button++) {
+      if (buttons[button].includes(counter)) {
+        row[button] = one;
+      }
+    }
+    row[buttonCount] = rat(BigInt(value));
+    return row;
+  });
+
+  const pivotColumns: number[] = [];
+  const pivotRowByColumn: number[] = Array.from(
+    { length: buttonCount },
+    () => -1
+  );
+  let lead = 0;
+
+  for (let row = 0; row < counters; row++) {
+    if (lead >= buttonCount) {
+      break;
+    }
+
+    let swap = row;
+    while (swap < counters && matrix[swap][lead].n === 0n) {
+      swap++;
+    }
+    if (swap === counters) {
+      lead++;
+      row--;
+      continue;
+    }
+
+    const temp = matrix[row];
+    matrix[row] = matrix[swap];
+    matrix[swap] = temp;
+    const pivot = matrix[row][lead];
+    for (let column = lead; column <= buttonCount; column++) {
+      matrix[row][column] = divRat(matrix[row][column], pivot);
+    }
+    for (let other = 0; other < counters; other++) {
+      if (other === row || matrix[other][lead].n === 0n) {
+        continue;
+      }
+      const factor = matrix[other][lead];
+      for (let column = lead; column <= buttonCount; column++) {
+        matrix[other][column] = subRat(
+          matrix[other][column],
+          mulRat(factor, matrix[row][column])
+        );
+      }
+    }
+    pivotColumns.push(lead);
+    pivotRowByColumn[lead] = row;
+    lead++;
+  }
+
+  const freeColumns = pivotRowByColumn.flatMap((row, column) =>
+    row === -1 ? [column] : []
+  );
+  const upper = buttons.map((button) =>
+    Math.min(...button.map((counter) => target[counter]))
+  );
+
+  let best = Number.POSITIVE_INFINITY;
+  const choice = Array<number>(freeColumns.length).fill(0);
+
+  const search = (index: number) => {
+    if (index === freeColumns.length) {
+      let sum = choice.reduce((total, presses) => total + presses, 0);
+      for (const column of pivotColumns) {
+        const row = pivotRowByColumn[column];
+        let value = matrix[row][buttonCount];
+        for (let free = 0; free < freeColumns.length; free++) {
+          value = subRat(
+            value,
+            mulRat(matrix[row][freeColumns[free]], rat(BigInt(choice[free])))
+          );
+        }
+        if (value.d !== 1n || value.n < 0n) {
+          return;
+        }
+        sum += Number(value.n);
+        if (sum >= best) {
+          return;
+        }
+      }
+      best = sum;
       return;
     }
 
-    stats.statesExplored++;
-    stats.maxQueueSize = Math.max(stats.maxQueueSize, queue.size());
-
-    const { joltages, distance } = next;
-
-    const success = mapsAreEqual(joltages, targetJoltages);
-
-    if (success) {
-      return distance;
+    const limit = upper[freeColumns[index]];
+    for (let presses = 0; presses <= limit; presses++) {
+      choice[index] = presses;
+      search(index + 1);
     }
+  };
 
-    const { buttons } = machine;
-    for (const btn of buttons) {
-      const newJoltages = addMaps(joltages, btn);
-      const newJoltagesStr = [...newJoltages.values()].join(",");
+  search(0);
+  return best;
+}
 
-      if (!visited.has(newJoltagesStr)) {
-        const notExceeds = [...newJoltages.values()].every(
-          (j, i) => j <= targetValues[i]
-        );
+function p2(input: string): number | string {
+  const machines: Machine[] = lines(input)
+    .map((line) => line.split(" "))
+    .map(createMachine);
 
-        if (notExceeds) {
-          queue.enqueue({ joltages: newJoltages, distance: distance + 1 });
-          visited.add(newJoltagesStr);
-        }
-      }
-    }
-  }
   let total = 0;
-  //
-  // const thing = [...machines.entries()].slice(0, 4);
-
-  for (const [idx, machine] of [...machines.entries()].slice(0, 1)) {
-    const startTime = performance.now();
-    const stats = { statesExplored: 0, maxQueueSize: 0 };
-
-    const queue = new Queue<{ joltages: JoltageMap; distance: number }>({
-      initialState: [{ joltages: machine.initialJoltages, distance: 0 }],
-    });
-    const visited = new Set<string>([
-      [...machine.initialJoltages.values()].join(","),
+  for (const machine of machines) {
+    total += fewestPresses(machine.buttonArray, [
+      ...machine.targetJoltages.values(),
     ]);
-
-    let stop = false;
-    while (!stop) {
-      const result = step(queue, visited, machine, stats);
-      if (result !== undefined) {
-        const elapsed = performance.now() - startTime;
-        console.log(
-          `Machine ${idx}: ${result} presses, ${stats.statesExplored} states, max queue ${stats.maxQueueSize}, ${elapsed.toFixed(2)}ms`
-        );
-        total += result;
-        stop = true;
-      }
-    }
   }
 
   return total;

@@ -1,9 +1,10 @@
 import { defineSolution } from "@nbbaier/rudolph";
 
 import { arrowDirections as directions } from "@/constants";
+import { chars } from "@/utils";
 
 function p1(input: string): string | number {
-  const instructions = input.trim().split("");
+  const instructions = chars(input);
   const houses = new Set<string>(["0,0"]);
 
   let loc = [0, 0];
@@ -19,7 +20,7 @@ function p1(input: string): string | number {
 }
 
 function p2(input: string): string | number {
-  const instructions = input.trim().split("");
+  const instructions = chars(input);
   const houses = new Set<string>(["0,0"]);
 
   let santa = [0, 0];

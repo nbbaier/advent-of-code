@@ -1,4 +1,5 @@
 import { Graph } from "@dagrejs/graphlib";
+import { lines } from "@nbbaier/rudolph";
 
 const input = `svr: aaa bbb
 aaa: fft
@@ -14,13 +15,10 @@ fff: ggg hhh
 ggg: out
 hhh: out`;
 
-const data = input
-  .trim()
-  .split("\n")
-  .map((l) => {
-    const [node, edges] = l.split(":");
-    return { node, edges: edges.trim().split(" ") };
-  });
+const data = lines(input).map((l) => {
+  const [node, edges] = l.split(":");
+  return { node, edges: edges.split(" ") };
+});
 
 const g = new Graph({ directed: true });
 

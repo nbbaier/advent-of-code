@@ -2,13 +2,16 @@ import { defineSolution } from "@nbbaier/rudolph";
 
 import { range, repeatedSubstring } from "@/utils";
 
-function p1(input: string): number | string {
-  const ids = input
+function parse(input: string) {
+  return input
     .trim()
     .split(",")
     .map((r) => r.split("-").map((n) => Number(n)))
     .flatMap((r) => range(r[0], r[1]))
     .map(String);
+}
+function p1(input: string): number | string {
+  const ids = parse(input);
 
   return ids
     .map((s) => {
@@ -20,12 +23,7 @@ function p1(input: string): number | string {
 }
 
 function p2(input: string): number | string {
-  const ids = input
-    .trim()
-    .split(",")
-    .map((r) => r.split("-").map((n) => Number(n)))
-    .flatMap((r) => range(r[0], r[1]))
-    .map(String);
+  const ids = parse(input);
 
   return ids
     .filter(repeatedSubstring)

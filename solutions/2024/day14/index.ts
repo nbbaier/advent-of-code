@@ -1,4 +1,4 @@
-import { defineSolution } from "@nbbaier/rudolph";
+import { defineSolution, lines } from "@nbbaier/rudolph";
 import { variance } from "mathjs";
 
 import type { Board, Point } from "@/types";
@@ -6,15 +6,12 @@ import type { Board, Point } from "@/types";
 import { Robot } from "./robot";
 import { sortQudrants } from "./sortQudrants";
 
-function p1(input: string) {
+function p1(input: string): number | string {
   const board: Board = { rows: 103, cols: 101 };
-  const robots: Robot[] = input
-    .trim()
-    .split("\n")
-    .map((line) => {
-      const [px, py, vx, vy] = line.match(/-?\d+/g)?.map(Number) ?? [];
-      return new Robot({ x: px, y: py }, { dx: vx, dy: vy }, board);
-    });
+  const robots: Robot[] = lines(input).map((line) => {
+    const [px, py, vx, vy] = line.match(/-?\d+/g)?.map(Number) ?? [];
+    return new Robot({ x: px, y: py }, { dx: vx, dy: vy }, board);
+  });
 
   const simulations = 100;
   const finalPositions: Point[] = [];
@@ -36,13 +33,10 @@ function p2(input: string) {
   // return 0;
   let currentSeconds = 0;
   const board: Board = { rows: 103, cols: 101 };
-  const robots: Robot[] = input
-    .trim()
-    .split("\n")
-    .map((line) => {
-      const [px, py, vx, vy] = line.match(/-?\d+/g)?.map(Number) ?? [];
-      return new Robot({ x: px, y: py }, { dx: vx, dy: vy }, board);
-    });
+  const robots: Robot[] = lines(input).map((line) => {
+    const [px, py, vx, vy] = line.match(/-?\d+/g)?.map(Number) ?? [];
+    return new Robot({ x: px, y: py }, { dx: vx, dy: vy }, board);
+  });
   const rowVarianceThres =
     (variance(robots.map((r) => r.position.y)) as unknown as number) * 0.5;
   const colVarianceThres =

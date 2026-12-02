@@ -1,5 +1,5 @@
 import { Graph } from "@dagrejs/graphlib";
-import { defineSolution } from "@nbbaier/rudolph";
+import { defineSolution, lines } from "@nbbaier/rudolph";
 
 function findAllPaths(graph: Graph, start: string, end: string): string[][] {
   const paths: string[][] = [];
@@ -72,13 +72,10 @@ function countPathsWithRequired(
 }
 
 function p1(input: string): number | string {
-  const data = input
-    .trim()
-    .split("\n")
-    .map((l) => {
-      const [node, edges] = l.split(":");
-      return { node, edges: edges.trim().split(" ") };
-    });
+  const data = lines(input).map((l) => {
+    const [node, edges] = l.split(":");
+    return { node, edges: edges.trim().split(" ") };
+  });
 
   const g = new Graph({ directed: true });
 
@@ -92,13 +89,10 @@ function p1(input: string): number | string {
 }
 
 function p2(input: string): number | string {
-  const data = input
-    .trim()
-    .split("\n")
-    .map((l) => {
-      const [node, edges] = l.split(":");
-      return { node, edges: edges.trim().split(" ") };
-    });
+  const data = lines(input).map((l) => {
+    const [node, edges] = l.split(":");
+    return { node, edges: edges.split(" ") };
+  });
 
   const g = new Graph({ directed: true });
 

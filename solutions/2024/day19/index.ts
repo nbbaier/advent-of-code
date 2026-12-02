@@ -1,7 +1,7 @@
-import { defineSolution } from "@nbbaier/rudolph";
+import { defineSolution, lines } from "@nbbaier/rudolph";
 
 function parse(input: string) {
-  const [patterns, _, ...designs] = input.trim().split("\n");
+  const [patterns, _, ...designs] = lines(input);
   return [
     patterns.split(",").map((d) => d.trim()),
     designs.map((d) => d.trim()),

@@ -1,3 +1,5 @@
+import { lines } from "@nbbaier/rudolph";
+
 import { addMaps, mapsAreEqual, Queue } from "@/utils/queue";
 
 type JoltageMap = Map<number, number>;
@@ -28,9 +30,7 @@ function createMachine(input: string[]) {
   };
 }
 
-const machines = input
-  .trim()
-  .split("\n")
+const machines = lines(input)
   .map((line) => line.split(" "))
   .map(createMachine);
 
