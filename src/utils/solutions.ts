@@ -157,3 +157,15 @@ export function chars(input: string) {
   const body = input.replace(TRAILING_NEWLINES, "");
   return body.split("");
 }
+
+export function counts<T extends string | number | symbol>(
+  items: readonly T[]
+): Record<T, number> {
+  return items.reduce(
+    (acc, item) => {
+      acc[item] = (acc[item] || 0) + 1;
+      return acc;
+    },
+    {} as Record<T, number>
+  );
+}
