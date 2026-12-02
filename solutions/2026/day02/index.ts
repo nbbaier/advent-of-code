@@ -32,8 +32,25 @@ function p1(input: string): number | string {
   return totalDistance;
 }
 
-function p2(_input: string): number | string {
-  return 0;
+function p2(input: string): number | string {
+  const program = chars(input);
+
+  const start = "r";
+  let currentPosition = start;
+  let totalDistance = 0;
+
+  const sorted = program.sort(
+    (a, b) =>
+      circularDistance(pattern, start, b) - circularDistance(pattern, start, a)
+  );
+
+  for (const instruction of sorted) {
+    const distance = circularDistance(pattern, currentPosition, instruction);
+    totalDistance += distance;
+    currentPosition = instruction;
+  }
+
+  return totalDistance;
 }
 
 export default defineSolution({ p1, p2 });
