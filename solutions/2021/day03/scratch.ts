@@ -1,6 +1,13 @@
 import { lines, ints } from "@nbbaier/rudolph";
+import { frequency } from "typescript-collections/dist/lib/arrays";
 
-import { chars, frequencies, transpose } from "@/utils";
+import {
+  chars,
+  frequencies,
+  leastFrequent,
+  mostFrequent,
+  transpose,
+} from "@/utils";
 
 const input = `00100
 11110
@@ -15,17 +22,41 @@ const input = `00100
 00010
 01010`;
 
+function getRating<T>(
+  matrix: T[][],
+  tieBreaker: T,
+  filter: <T>(items: Iterable<T>) => T
+): T[] {
+  let current = matrix;
+  let index = 0;
+
+  while (current.length > 1) {
+    console.log(
+      index,
+      current.length,
+      current.map((row) => row.join(""))
+    );
+    const bits = transpose(current);
+    const column = index;
+    const tied = new Set(frequencies(bits[column]).values()).size === 1;
+    const bit = tied ? tieBreaker : filter(bits[column]);
+    console.log(bit);
+    current = current.filter((row) => row[column] === bit);
+    index++;
+  }
+  console.log(
+    index,
+    current.length,
+    current.map((row) => row.join(""))
+  );
+  return current[0];
+}
+
 const matrix = lines(input).map((line) => chars(line).map(Number));
-const bitCounts = transpose(matrix);
-const bitFreuquencies = bitCounts.map((r) => frequencies(r));
-const gammaRate = bitFreuquencies
-  .map((r) => [...r.entries()].sort((a, b) => b[1] - a[1])[0][0])
-  .join("");
-const epsilonRate = bitFreuquencies
-  .map((r) => [...r.entries()].sort((a, b) => a[1] - b[1])[0][0])
-  .join("");
+const oxygenGeneratorRating = getRating(matrix, 1, mostFrequent).join("");
+const co2ScrubberRating = getRating(matrix, 0, leastFrequent).join("");
 console.log(
-  gammaRate,
-  epsilonRate,
-  Number.parseInt(gammaRate, 2) * Number.parseInt(epsilonRate, 2)
+  Number.parseInt(oxygenGeneratorRating, 2) *
+    Number.parseInt(co2ScrubberRating, 2)
 );
+console.log(oxygenGeneratorRating, co2ScrubberRating);

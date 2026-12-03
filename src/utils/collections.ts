@@ -10,6 +10,14 @@ export function frequencies<T>(items: Iterable<T>): Map<T, number> {
   return result;
 }
 
+export function mostFrequent<T>(items: Iterable<T>): T {
+  return [...frequencies(items).entries()].sort((a, b) => b[1] - a[1])[0][0];
+}
+
+export function leastFrequent<T>(items: Iterable<T>): T {
+  return [...frequencies(items).entries()].sort((a, b) => a[1] - b[1])[0][0];
+}
+
 export function sum(items: Iterable<number>): number {
   let result = 0;
   for (const item of items) {
