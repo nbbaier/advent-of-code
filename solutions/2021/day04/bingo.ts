@@ -6,26 +6,6 @@ export interface Square {
   marked: boolean;
 }
 
-export function markNumber(number: number, card: Grid<Square>) {
-  for (const [point, square] of card.entries()) {
-    if (square.value === number) {
-      square.marked = true;
-    }
-  }
-}
-
-export function checkForBingo(
-  card: Grid<Square>,
-  bingoCombinations: Point[][]
-) {
-  for (const combination of bingoCombinations) {
-    if (combination.every((point) => card.get(point)?.marked)) {
-      return true;
-    }
-  }
-  return false;
-}
-
 const bingoRows = [
   [
     { x: 0, y: 0 },
@@ -106,15 +86,18 @@ export const bingoCombinations = [...bingoRows, ...bingoColumns];
 
 export class BingoCard extends Grid<Square> {
   private bingoCombinations: Point[][];
+  public won: boolean = false;
+  public winningNumber: number | undefined;
+
   constructor(cells: readonly (readonly Square[])[]) {
     super(cells);
     this.bingoCombinations = [...bingoRows, ...bingoColumns];
   }
-  getMarkedNumbers() {
-    return this.findAll((s) => s.marked).map((p) => this.get(p)?.value);
+  getMarkedNumbers(): number[] {
+    return this.findAll((s) => s.marked).map((p) => this.get(p)?.value ?? 0);
   }
-  getUnmarked() {
-    return this.findAll((s) => !s.marked).map((p) => this.get(p)?.value);
+  getUnmarked(): number[] {
+    return this.findAll((s) => !s.marked).map((p) => this.get(p)?.value ?? 0);
   }
   markNumber(number: number) {
     for (const [point, square] of this.entries()) {
@@ -124,32 +107,33 @@ export class BingoCard extends Grid<Square> {
     }
   }
   checkForBingo() {
-    if (
-      this.bingoCombinations.some((combination) =>
-        combination.every((p) => this.get(p)?.marked)
-      )
-    ) {
-      return {
-        bingo: true,
-        combination: this.bingoCombinations.find((combination) =>
-          combination.every((p) => this.get(p)?.marked)
-        ),
-      };
-    }
-    return { bingo: false, combination: undefined };
+    return this.bingoCombinations.some((combination) =>
+      combination.every((p) => this.get(p)?.marked)
+    );
+  }
+  win(number: number) {
+    this.winningNumber = number;
+    this.won = true;
   }
 }
 
 export function playBingo(
   bingoNumbers: number[],
-  bingoCards: BingoCard[]
-): { card: BingoCard; number: number } | undefined {
+  bingoCards: BingoCard[],
+  stopAt: number
+): BingoCard[] {
+  const winningCards = [];
   for (const number of bingoNumbers) {
-    for (const card of bingoCards) {
+    for (const card of bingoCards.filter((card) => !card.won)) {
       card.markNumber(number);
-      if (card.checkForBingo().bingo) {
-        return { card, number };
+      if (card.checkForBingo()) {
+        card.win(number);
+        winningCards.push(card);
+        if (winningCards.length === stopAt) {
+          return winningCards;
+        }
       }
     }
   }
+  return winningCards;
 }
