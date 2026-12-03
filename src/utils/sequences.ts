@@ -45,3 +45,9 @@ export function range(start: number, end: number): number[] {
     (_, i) => start + i
   );
 }
+
+export function subarray<T>(array: T[], n: number): T[][] {
+  return Array.from({ length: Math.ceil(array.length / n) }, (_, i) =>
+    array.slice(i * n, (i + 1) * n)
+  );
+}

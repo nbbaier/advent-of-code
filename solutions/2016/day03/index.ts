@@ -1,25 +1,21 @@
 import { defineSolution, ints, lines } from "@nbbaier/rudolph";
 
-function p1(input: string): number | string {
-  const triangles = lines(input)
-    .map(ints)
-    .map(([a, b, c]) => ({ a, b, c }));
+import { subarray, transpose } from "@/utils";
 
-  let validTriangles = 0;
-  for (const triangle of triangles) {
-    if (
-      triangle.a + triangle.b > triangle.c &&
-      triangle.a + triangle.c > triangle.b &&
-      triangle.b + triangle.c > triangle.a
-    ) {
-      validTriangles++;
-    }
-  }
-  return validTriangles;
+const isValidTriangle = ([a, b, c]: [number, number, number]): boolean =>
+  a + b > c && a + c > b && b + c > a;
+
+function p1(input: string): number | string {
+  const triangles = lines(input).map(ints) as [number, number, number][];
+  return triangles.filter((t) => isValidTriangle(t)).length;
 }
 
-function p2(_input: string): number | string {
-  return 0;
+function p2(input: string): number | string {
+  const matrix = lines(input).map(ints);
+  const triangles = transpose(matrix).flatMap(
+    (r) => subarray(r, 3) as [number, number, number][]
+  );
+  return triangles.filter((t) => isValidTriangle(t)).length;
 }
 
 export default defineSolution({ p1, p2 });
