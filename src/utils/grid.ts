@@ -23,6 +23,12 @@ export class Grid<T = string> {
     return new Grid(charGrid(input));
   }
 
+  static fromDimensions<T>(rows: number, cols: number, fn: () => T): Grid<T> {
+    return new Grid(
+      Array.from({ length: rows }, () => Array.from({ length: cols }, fn))
+    );
+  }
+
   inBounds(point: Point): boolean {
     return inBounds(point, this.rows, this.cols);
   }
