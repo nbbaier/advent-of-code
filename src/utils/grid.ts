@@ -76,9 +76,13 @@ export class Grid {
     }
   }
 
-  checkOutOfBounds(point: string, rows: number, cols: number): boolean {
-    const { x, y } = stringToPoint(point);
-    return x < 0 || x >= cols || y < 0 || y >= rows;
+  checkOutOfBounds(point: string | Point): boolean {
+    if (typeof point === "string") {
+      return this.checkOutOfBounds(stringToPoint(point));
+    }
+    return (
+      point.x < 0 || point.x >= this.cols || point.y < 0 || point.y >= this.rows
+    );
   }
 
   getNeighbors(point: string, diagonal: boolean = false): string[] {

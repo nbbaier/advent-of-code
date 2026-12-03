@@ -2,64 +2,28 @@ import { defineSolution, charGrid } from "@nbbaier/rudolph";
 
 import { rightTurnMap } from "@/constants";
 import type { Cardinal, DirectionSet, Point } from "@/types";
+import { pointToString } from "@/utils";
 
-/**
- * A set of directions for movement in a 2D grid, excluding diagonal directions.
- *
- * The directions included are:
- * - `r` (right): Moves right by increasing the x-coordinate by 1.
- * - `l` (left): Moves left by decreasing the x-coordinate by 1.
- * - `d` (down): Moves down by increasing the y-coordinate by 1.
- * - `u` (up): Moves up by decreasing the y-coordinate by 1.
- *
- * @type {Omit<DirectionSet, "ur" | "dl" | "dr" | "ul">}
- */
-const directions: Omit<DirectionSet, "ur" | "dl" | "dr" | "ul"> = {
+const moves: Omit<DirectionSet, "ur" | "dl" | "dr" | "ul"> = {
   r: { dx: 1, dy: 0 }, // Move right: increase x by 1
   l: { dx: -1, dy: 0 }, // Move left: decrease x by 1
   d: { dx: 0, dy: 1 }, // Move down: increase y by 1
   u: { dx: 0, dy: -1 }, // Move up: decrease y by 1
 };
 
-/**
- * Represents the state of a guard in the system.
- *
- * @interface GuardState
- * @property {Point} position - The current position of the guard.
- * @property {Cardinal} facing - The direction the guard is currently facing.
- * @property {Point[]} visited - An array of points that the guard has visited.
- */
 interface GuardState {
   position: Point;
   facing: Cardinal;
   visited: Point[];
 }
 
-/**
- * Represents a cell in a grid or map.
- *
- * @interface Cell
- * @property {Point} coord - The coordinates of the cell.
- * @property {boolean} obstacle - Indicates if the cell is an obstacle.
- * @property {string} raw - The raw string representation of the cell.
- */
 interface Cell {
   coord: Point;
   obstacle: boolean;
   raw: string;
 }
 
-/**
- * Represents a laboratory with specific dimensions and a collection of cells.
- *
- * @typedef {Object} Lab
- * @property {Object} dimensions - The dimensions of the lab.
- * @property {number} dimensions.rows - The number of rows in the lab.
- * @property {number} dimensions.cols - The number of columns in the lab.
- * @property {Map<string, Cell>} cells - A map of cell identifiers to Cell objects.
- */
 interface Lab {
-  dimensions: { rows: number; cols: number };
   cells: Map<string, Cell>;
 }
 
@@ -72,7 +36,6 @@ interface Lab {
  */
 function createLab({ grid }: { grid: string[][] }): Lab {
   const lab: Lab = {
-    dimensions: { rows: grid.length, cols: grid[0].length },
     cells: new Map<string, Cell>(),
   };
   for (let y = 0; y < grid.length; y++) {
@@ -133,17 +96,18 @@ function takeTurn(
   const startPoint = guard.position;
   const startKey = `${startPoint.x},${startPoint.y}`;
   const startCell = lab.cells.get(startKey) as Cell;
-  const direction = directions[guard.facing as keyof typeof directions];
+  const direction = moves[guard.facing as keyof typeof moves];
 
   if (!direction) {
     throw new Error(`Invalid facing direction: ${guard.facing}`);
   }
 
-  const newPoint = {
+  const newPoint: Point = {
     x: startPoint.x + direction.dx,
     y: startPoint.y + direction.dy,
   };
-  const newKey = `${newPoint.x},${newPoint.y}`;
+
+  const newKey = pointToString(newPoint);
   const nextCell = lab.cells.get(newKey);
 
   if (nextCell === undefined) {
@@ -169,13 +133,13 @@ function p1(input: string): number | string {
   let onState = true;
 
   while (onState) {
-    const turnOutcome = takeTurn(guardState, labState);
-    labState = turnOutcome.lab;
-    guardState = turnOutcome.guard;
-    onState = turnOutcome.on;
+    const { lab, guard, on } = takeTurn(guardState, labState);
+    labState = lab;
+    guardState = guard;
+    onState = on;
   }
 
-  return new Set(guardState.visited.map((p) => `${p.x},${p.y}`)).size;
+  return new Set(guardState.visited.map((p) => pointToString(p))).size;
 }
 
 function p2(_input: string): number | string {

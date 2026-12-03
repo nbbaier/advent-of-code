@@ -1,32 +1,33 @@
 import { defineSolution } from "@nbbaier/rudolph";
 import { DefaultDictionary as DDict } from "typescript-collections";
 
+import { leftTurnMap, rightTurnMap } from "@/constants";
 import type { Cardinal, Point } from "@/types";
-import { toGrid, getNeighbors, includesObject } from "@/utils";
+import {
+  getNeighbors,
+  includesObject,
+  Grid,
+  pointToString,
+  stringToPoint,
+} from "@/utils";
 
 function p1(input: string): number | string {
-  const grid = toGrid(input);
-  const gridEntries = [...grid.entries()];
-  const startEntry = gridEntries.find(([_k, v]) => v === "S");
-  const endEntry = gridEntries.find(([_k, v]) => v === "E");
+  const grid = new Grid(input);
+  const startEntry = grid.getPointsWithValue("S")[0];
+  const endEntry = grid.getPointsWithValue("E")[0];
+
   if (!startEntry || !endEntry) {
     throw new Error("Start point or end point not found in the grid");
   }
-  grid.delete(startEntry[0]);
-  grid.delete(endEntry[0]);
+  grid.updatePointValue(startEntry, ".");
+  grid.updatePointValue(endEntry, ".");
 
-  const start: Point = {
-    x: startEntry[0].split(",").map(Number)[0],
-    y: startEntry[0].split(",").map(Number)[1],
-  };
-  const target: Point = {
-    x: endEntry[0].split(",").map(Number)[0],
-    y: endEntry[0].split(",").map(Number)[1],
-  };
+  const start = stringToPoint(startEntry);
+  const target = stringToPoint(endEntry);
 
-  const _shortestPath = findShortestPath(start, target, grid, "r");
+  const shortestPath = findShortestPath(start, target, grid.points, "r");
 
-  return 0; // shortestPath ? shortestPath.score : 0;
+  return shortestPath ? shortestPath.score : 0;
 }
 
 function p2(_input: string): number | string {
@@ -45,25 +46,30 @@ function smallestFScore(
   fScore: DDict<State, number>,
   openSet: Set<string>
 ): State {
-  const popped = [...openSet][Math.floor(Math.random() * [...openSet].length)];
-  openSet.delete(popped);
-
-  const first = JSON.parse(popped);
-  let smallest = fScore.getValue(first);
-  let smallestPosition = first[0];
-  let smallestDirection = first[1];
+  let smallestState = "";
+  let smallest = Number.POSITIVE_INFINITY;
 
   for (const stateString of openSet) {
-    const [position, direction] = JSON.parse(stateString);
-    const score = fScore.getValue([position, direction]);
+    const state = JSON.parse(stateString) as State;
+    const score = fScore.getValue(state);
     if (score < smallest) {
-      smallestPosition = position;
-      smallestDirection = direction;
       smallest = score;
+      smallestState = stateString;
     }
   }
 
-  return [smallestPosition, smallestDirection];
+  openSet.delete(smallestState);
+  return JSON.parse(smallestState) as State;
+}
+
+function rotationCost(from: Cardinal, to: Cardinal): number {
+  if (from === to) {
+    return 0;
+  }
+  if (leftTurnMap.get(from) === to || rightTurnMap.get(from) === to) {
+    return 1000;
+  }
+  return 2000;
 }
 
 function getNextDirection(current: Point, neighor: Point) {
@@ -74,7 +80,7 @@ function getNextDirection(current: Point, neighor: Point) {
     ["-1,0", "l"],
   ]);
   return next.get(
-    `${current.x - neighor.x},${current.y - neighor.y}`
+    `${neighor.x - current.x},${neighor.y - current.y}`
   ) as Cardinal;
 }
 
@@ -86,7 +92,6 @@ function findShortestPath(
 ): { path: State[]; score: number } | undefined {
   const openSet = new Set<string>();
   openSet.add(JSON.stringify([start, direction]));
-  console.log(openSet);
   const cameFrom = new Map<string, string>();
 
   const gScore = new DDict<State, number>(
@@ -100,7 +105,7 @@ function findShortestPath(
 
   gScore.setValue([start, direction], 0);
   fScore.setValue([start, direction], distanceToTarget(start, target));
-  while (openSet) {
+  while (openSet.size > 0) {
     const [current, direction] = smallestFScore(fScore, openSet);
     if (JSON.stringify(current) === JSON.stringify(target)) {
       const score = gScore.getValue([current, direction]);
@@ -113,15 +118,13 @@ function findShortestPath(
         score,
       };
     }
-    openSet.delete(JSON.stringify([current, direction]));
     const path = reconstructPath(cameFrom, [current, direction]);
     for (const neighbor of getValidNeighbors(current, grid, path)) {
       const nextDirection = getNextDirection(current, neighbor);
-      let tentativeGScore = gScore.getValue([current, direction]) + 1;
-
-      if (nextDirection !== direction) {
-        tentativeGScore += 1000;
-      }
+      const tentativeGScore =
+        gScore.getValue([current, direction]) +
+        1 +
+        rotationCost(direction, nextDirection);
 
       if (tentativeGScore < gScore.getValue([neighbor, nextDirection])) {
         cameFrom.set(
@@ -166,9 +169,8 @@ function getValidNeighbors(
   const neighbors = getNeighbors(current);
   const _path = path.map(([coord, _]) => coord);
 
-  return neighbors.filter(
-    (neighbor) =>
-      // const { x, y } = neighbor;
-      grid.get(JSON.stringify(neighbor)) && includesObject(_path, neighbor)
-  );
+  return neighbors.filter((neighbor) => {
+    const value = grid.get(pointToString(neighbor));
+    return value === "." && !includesObject(_path, neighbor);
+  });
 }

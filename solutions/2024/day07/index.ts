@@ -42,12 +42,6 @@ function evalExpr(input: number[], opSet: string[]): number {
   return res;
 }
 
-/**
- * Parses the input string into an array of Problem objects.
- *
- * @param input - The input string to parse, where each line represents a problem in the format "output: input".
- * @returns An array of Problem objects, each containing an output number and an array of input numbers.
- */
 function parse(input: string): Problem[] {
   return lines(input).map((line) => {
     const [output, input] = line.split(":");
@@ -58,87 +52,16 @@ function parse(input: string): Problem[] {
   });
 }
 
-/**
- * Generates all possible combinations of multiplication (*) and addition (+) operators
- * for a given number of operands.
- *
- * @param n - The number of operands. The number of operators will be `n - 1`.
- * @returns An array of string arrays, where each string array represents a combination
- * of operators. Each operator is either "*" or "+".
- *
- * @example
- * ```typescript
- * generateOpSets(3);
- * // Returns:
- * // [
- * //   ["*", "*"],
- * //   ["*", "+"],
- * //   ["+", "*"],
- * //   ["+", "+"]
- * // ]
- * ```
- */
-function generateOpSets(n: number): string[][] {
+function generateOpSets(n: number, ops: string[]): string[][] {
   const operators: number = n - 1;
-  const totalCombinations: number = 2 ** operators;
+  const totalCombinations: number = ops.length ** operators;
 
   const combinations: string[][] = [];
   for (let i = 0; i < totalCombinations; i++) {
-    const binary = i.toString(2).padStart(operators, "0");
-    const opCombination = chars(binary).map((bit) => (bit === "0" ? "*" : "+"));
-    combinations.push(opCombination);
-  }
-
-  return combinations;
-}
-
-/**
- * Generates all possible combinations of ternary operators for a given number of operands.
- * The operators used are "*", "+", and "||".
- *
- * @param {number} n - The number of operands.
- * @returns {string[][]} - A 2D array where each sub-array represents a unique combination of ternary operators.
- *
- * @example
- * ```typescript
- * generateTernaryOpSets(3);
- * // Returns:
- * // [
- * //   ["*", "*"],
- * //   ["*", "+"],
- * //   ["*", "||"],
- * //   ["+", "*"],
- * //   ["+", "+"],
- * //   ["+", "||"],
- * //   ["||", "*"],
- * //   ["||", "+"],
- * //   ["||", "||"]
- * // ]
- * ```
- */
-function generateTernaryOpSets(n: number): string[][] {
-  const operators: number = n - 1;
-  const totalCombinations: number = 3 ** operators;
-
-  const combinations: string[][] = [];
-  for (let i = 0; i < totalCombinations; i++) {
-    const ternary = i.toString(3).padStart(operators, "0");
-    const opCombination = chars(ternary).map((digit) => {
-      switch (digit) {
-        case "0": {
-          return "*";
-        }
-        case "1": {
-          return "+";
-        }
-        case "2": {
-          return "||";
-        }
-        default: {
-          throw new Error("Invalid operator");
-        }
-      }
-    });
+    const opDigits = i.toString(ops.length).padStart(operators, "0");
+    const opCombination = chars(opDigits).map(
+      (digit) => ops[Number.parseInt(digit, 10)]
+    );
     combinations.push(opCombination);
   }
 
@@ -151,7 +74,7 @@ function p1(input: string) {
   const safe: Problem[] = [];
   for (const problem of problems) {
     const { input, output } = problem;
-    const opSets = generateOpSets(input.length);
+    const opSets = generateOpSets(input.length, ["*", "+"]);
     for (const opSet of opSets) {
       if (evalExpr(input, opSet) === output) {
         safe.push(problem);
@@ -169,7 +92,7 @@ function p2(input: string) {
   const safe: Problem[] = [];
   for (const problem of problems) {
     const { input, output } = problem;
-    const opSets = generateTernaryOpSets(input.length);
+    const opSets = generateOpSets(input.length, ["*", "+", "||"]);
     for (const opSet of opSets) {
       if (evalExpr(input, opSet) === output) {
         safe.push(problem);

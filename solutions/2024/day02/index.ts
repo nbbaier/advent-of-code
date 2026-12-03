@@ -34,7 +34,6 @@ function p1(input: string): number | string {
   const reports = parse(input);
 
   let count = 0;
-
   for (const report of reports) {
     const safe = checkReport(report);
     safe ? count++ : null;
@@ -47,7 +46,6 @@ function p2(input: string): number | string {
   const reports = parse(input);
 
   let count = 0;
-
   for (const report of reports) {
     const safe = checkReport(report);
     if (safe) {
