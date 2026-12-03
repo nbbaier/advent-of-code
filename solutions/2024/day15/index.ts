@@ -1,7 +1,7 @@
 import { blocks, defineSolution } from "@nbbaier/rudolph";
 
 import { arrowDirections as directions } from "@/constants";
-import { chars, createGrid } from "@/utils";
+import { chars, toGrid } from "@/utils";
 
 type Board = Map<string, string>;
 
@@ -94,7 +94,7 @@ function moveRobot(
 function p1(input: string): number | string {
   const [g, s] = blocks(input);
   const sequence = chars(s.replaceAll("\n", ""));
-  let board = createGrid(g);
+  let board = toGrid(g);
   const robotKey = [...board.entries()].find(([, type]) => type === "@")?.[0];
   let robot = robotKey?.split(",").map(Number) ?? [0, 0];
 

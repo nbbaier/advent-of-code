@@ -2,6 +2,15 @@ import { charGrid } from "@nbbaier/rudolph";
 
 import type { Point } from "@/types";
 
+export function stringToPoint(key: string): Point {
+  const [x, y] = key.split(",").map(Number);
+  return { x, y };
+}
+
+export function pointToString(point: Point): string {
+  return `${point.x},${point.y}`;
+}
+
 function toPointMap(
   cells: string[][],
   fn: (cell: string) => boolean
@@ -21,7 +30,7 @@ function toPointMap(
   return grid;
 }
 
-export function createGrid(
+export function toGrid(
   input: string,
   fn: (cell: string) => boolean = (_cell) => true
 ): Map<string, string> {
@@ -48,19 +57,11 @@ export class Grid {
     return cloned;
   }
 
-  private stringToPoint(key: string): Point {
-    return { x: Number(key.split(",")[0]), y: Number(key.split(",")[1]) };
-  }
-
-  private pointToString(point: Point): string {
-    return `${point.x},${point.y}`;
-  }
-
   getPointValue(point: string | Point): string | undefined {
     if (typeof point === "string") {
       return this.points.get(point);
     }
-    return this.points.get(this.pointToString(point));
+    return this.points.get(pointToString(point));
   }
 
   getPointsWithValue(value: string): string[] {
@@ -76,12 +77,12 @@ export class Grid {
   }
 
   checkOutOfBounds(point: string, rows: number, cols: number): boolean {
-    const { x, y } = this.stringToPoint(point);
+    const { x, y } = stringToPoint(point);
     return x < 0 || x >= cols || y < 0 || y >= rows;
   }
 
   getNeighbors(point: string, diagonal: boolean = false): string[] {
-    const current = this.stringToPoint(point);
+    const current = stringToPoint(point);
     const directions = diagonal
       ? [
           [-1, -1],
@@ -105,6 +106,6 @@ export class Grid {
         x: current.x + dx,
         y: current.y + dy,
       }))
-      .map((p) => this.pointToString(p));
+      .map((p) => pointToString(p));
   }
 }

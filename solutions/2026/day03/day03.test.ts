@@ -1,7 +1,7 @@
 import { blocks } from "@nbbaier/rudolph";
 import { runTests } from "@nbbaier/rudolph/test";
 
-const oneSquare = blocks(
+const p1OneSquare = blocks(
   `
 #...#
 .....
@@ -29,6 +29,49 @@ const oneSquare = blocks(
 `.trim()
 ).map((block) => ({ input: block, output: 1 }));
 
+const p2OneSquare = blocks(
+  `
+#...#
+.....
+.....
+.....
+#...#
+
+.#..#
+....#
+.....
+#....
+...#.
+
+..#..
+.....
+#...#
+.....
+..#..
+
+....#..
+.......
+#......
+.......
+......#
+.......
+..#....
+`.trim()
+).map((block) => ({ input: block, output: 1 }));
+
 await runTests({
-  p1: [...oneSquare],
+  p1: [...p1OneSquare],
+  p2: [
+    ...p2OneSquare,
+    {
+      input: `#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#`,
+      output: 6,
+    },
+  ],
 });

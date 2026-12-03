@@ -1,7 +1,6 @@
 import { charGrid } from "@nbbaier/rudolph";
 
 import type { Point } from "@/types";
-import { createGrid } from "@/utils";
 
 export type Shape = Point[];
 

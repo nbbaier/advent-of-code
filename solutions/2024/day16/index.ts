@@ -2,12 +2,10 @@ import { defineSolution } from "@nbbaier/rudolph";
 import { DefaultDictionary as DDict } from "typescript-collections";
 
 import type { Cardinal, Point } from "@/types";
-import { createGrid, getNeighbors, includesObject } from "@/utils";
-
-const _isWall = (x: string) => x !== "#";
+import { toGrid, getNeighbors, includesObject } from "@/utils";
 
 function p1(input: string): number | string {
-  const grid = createGrid(input);
+  const grid = toGrid(input);
   const gridEntries = [...grid.entries()];
   const startEntry = gridEntries.find(([_k, v]) => v === "S");
   const endEntry = gridEntries.find(([_k, v]) => v === "E");
