@@ -1,6 +1,6 @@
 import { defineSolution, lines } from "@nbbaier/rudolph";
 
-import { chars, frequencies } from "@/utils";
+import { chars, frequencies, shiftCipher } from "@/utils";
 
 interface Room {
   name: string;
@@ -21,6 +21,7 @@ function parseRoom(line: string): Room {
     checksum: match[3],
   };
 }
+
 const isRealRoom = (room: Room): boolean => {
   const { name, checksum, sectorId } = room;
   const letterFrequencies = frequencies(chars(name.replaceAll("-", "")));
@@ -41,13 +42,31 @@ const isRealRoom = (room: Room): boolean => {
   const top5Letters = sortedFrequencies.slice(0, 5).map(([letter]) => letter);
   return top5Letters.join("") === checksum;
 };
+
+function decryptRoom(room: Room): Room {
+  const { name, sectorId: shift } = room;
+  const decryptedName: string[] = [];
+  for (const letter of name) {
+    if (letter === "-") {
+      decryptedName.push(" ");
+      continue;
+    }
+    decryptedName.push(shiftCipher(letter, shift));
+  }
+  return { ...room, name: decryptedName.join("") };
+}
+
 function p1(input: string): number | string {
   const rooms = lines(input).map(parseRoom);
   return rooms.filter(isRealRoom).reduce((sum, room) => sum + room.sectorId, 0);
 }
 
-function p2(_input: string): number | string {
-  return 0;
+function p2(input: string): number | string {
+  const rooms = lines(input).map(parseRoom);
+  const realRooms = rooms.filter(isRealRoom);
+  const decryptedRooms = realRooms.map(decryptRoom);
+
+  return decryptedRooms.find((r) => r.name.includes("north"))?.sectorId ?? 0;
 }
 
 export default defineSolution({ p1, p2 });
