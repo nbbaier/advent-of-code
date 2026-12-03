@@ -1,37 +1,22 @@
 import { defineSolution } from "@nbbaier/rudolph";
 
 import type { Point } from "@/types";
-import { Grid, stringToPoint, createPairs } from "@/utils";
+import { Grid, pointKey, pairs } from "@/utils";
 
-interface Antenna {
-  frequency: string;
-  position: Point;
-}
-
-interface Antinode {
-  position: Point;
-}
-
-function getAntennae(freq: string, grid: Grid): Antenna[] {
-  const antennae: Antenna[] = [];
-  const pointMap = grid.points;
-
-  for (const [point, value] of grid.points) {
-    if (value === freq) {
-      const { x, y } = stringToPoint(point);
-      antennae.push({
-        frequency: freq,
-        position: { x, y },
-      });
+function groupAntennae(grid: Grid): Point[][] {
+  const groups = new Map<string, Point[]>();
+  for (const [point, value] of grid.entries()) {
+    if (value === "." || value === "#") {
+      continue;
     }
+    const group = groups.get(value) ?? [];
+    group.push(point);
+    groups.set(value, group);
   }
-
-  return antennae;
+  return [...groups.values()];
 }
 
 function findAntinodes(a1: Point, a2: Point): Point[] {
-  const antinodes: Point[] = [];
-
   const dx = a2.x - a1.x;
   const dy = a2.y - a1.y;
 
@@ -49,33 +34,24 @@ function findAntinodes(a1: Point, a2: Point): Point[] {
 }
 
 function p1(input: string): string | number {
-  const grid = new Grid(input);
+  const grid = Grid.fromInput(input);
 
-  const freqs = [
-    ...new Set(grid.points.values().filter((v) => v !== "." && v !== "#")),
-  ];
-  const antennae: Record<string, Antenna[]> = {};
-
-  for (const freq of freqs) {
-    antennae[freq] = getAntennae(freq, grid);
-  }
+  const antennae = groupAntennae(grid);
 
   const antinodeSet = new Set<string>();
-  const { rows, cols } = grid;
 
-  for (const freq of Object.keys(antennae)) {
-    const freqArray = antennae[freq];
-    const pairs = createPairs(freqArray);
+  for (const freqArray of antennae) {
+    const pointPairs = pairs(freqArray);
 
-    for (const pair of pairs) {
-      const a1 = pair[0].position;
-      const a2 = pair[1].position;
+    for (const pair of pointPairs) {
+      const a1 = pair[0];
+      const a2 = pair[1];
 
       const potentialAntinodes = findAntinodes(a1, a2);
 
       for (const antinode of potentialAntinodes) {
-        if (!grid.checkOutOfBounds(antinode)) {
-          antinodeSet.add(`${antinode.x},${antinode.y}`);
+        if (grid.inBounds(antinode)) {
+          antinodeSet.add(pointKey(antinode));
         }
       }
     }
@@ -89,27 +65,19 @@ function isCollinear(p1: Point, p2: Point, p3: Point): boolean {
 }
 
 function p2(input: string): string | number {
-  const grid = new Grid(input);
+  const grid = Grid.fromInput(input);
 
-  const freqs = [
-    ...new Set(grid.points.values().filter((v) => v !== "." && v !== "#")),
-  ];
-  const antennae: Record<string, Antenna[]> = {};
-
-  for (const freq of freqs) {
-    antennae[freq] = getAntennae(freq, grid);
-  }
+  const antennae = groupAntennae(grid);
 
   const antinodeSet = new Set<string>();
   const { rows, cols } = grid;
 
-  for (const freq of Object.keys(antennae)) {
-    const freqArray = antennae[freq];
-    const pairs = createPairs(freqArray);
+  for (const freqArray of antennae) {
+    const pointPairs = pairs(freqArray);
 
-    for (const pair of pairs) {
-      const p1 = pair[0].position;
-      const p2 = pair[1].position;
+    for (const pair of pointPairs) {
+      const p1 = pair[0];
+      const p2 = pair[1];
 
       const potentialAntinodes: Point[] = [];
 
@@ -123,8 +91,8 @@ function p2(input: string): string | number {
       }
 
       for (const antinode of potentialAntinodes) {
-        if (!grid.checkOutOfBounds(antinode)) {
-          antinodeSet.add(`${antinode.x},${antinode.y}`);
+        if (grid.inBounds(antinode)) {
+          antinodeSet.add(pointKey(antinode));
         }
       }
     }

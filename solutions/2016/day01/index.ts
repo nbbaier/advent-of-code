@@ -1,55 +1,30 @@
 import { defineSolution } from "@nbbaier/rudolph";
 
-import { arrowDirections, leftTurnMap, rightTurnMap } from "@/constants";
-import type { Cardinal, Point } from "@/types";
+import { CARDINALS, manhattan, move, turn } from "@/utils";
+import type { Cardinal } from "@/utils";
 
-const turns = { L: leftTurnMap, R: rightTurnMap } as const;
-
-const headings: Record<Cardinal, string> = {
-  u: "^",
-  d: "v",
-  r: ">",
-  l: "<",
-};
-
-function p1(input: string): number | string {
+function p1(input: string): number {
   const instructions = input
     .trim()
     .split(/[,.\s]+/)
     .filter(Boolean);
-
   let facing: Cardinal = "u";
-  let position: Point = { x: 0, y: 0 };
-
+  let position = { x: 0, y: 0 };
   for (const instruction of instructions) {
-    const turn = instruction[0];
-    if (turn !== "L" && turn !== "R") {
-      throw new Error(`Unknown turn: ${turn}`);
+    const rotation = instruction[0];
+    if (rotation !== "L" && rotation !== "R") {
+      throw new Error(`Unknown turn: ${rotation}`);
     }
-
-    const distance = Number.parseInt(instruction.slice(1), 10);
-    const nextFacing = turns[turn].get(facing);
-    if (!nextFacing) {
-      throw new Error(`No turn from ${facing}`);
-    }
-    facing = nextFacing;
-
-    const delta = arrowDirections.get(headings[facing]);
-    if (!delta) {
-      throw new Error(`No heading for ${facing}`);
-    }
-    const [dx, dy] = delta;
-    position = {
-      x: position.x + dx * distance,
-      y: position.y + dy * distance,
-    };
+    facing = turn(facing, rotation);
+    position = move(
+      position,
+      CARDINALS[facing],
+      Number.parseInt(instruction.slice(1), 10)
+    );
   }
-
-  return Math.abs(position.x) + Math.abs(position.y);
+  return manhattan(position);
 }
-
-function p2(_input: string): number | string {
+function p2(_input: string): number {
   return 0;
 }
-
 export default defineSolution({ p1, p2 });

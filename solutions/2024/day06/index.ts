@@ -1,15 +1,8 @@
 import { defineSolution, charGrid } from "@nbbaier/rudolph";
 
 import { rightTurnMap } from "@/constants";
-import type { Cardinal, DirectionSet, Point } from "@/types";
-import { pointToString } from "@/utils";
-
-const moves: Omit<DirectionSet, "ur" | "dl" | "dr" | "ul"> = {
-  r: { dx: 1, dy: 0 }, // Move right: increase x by 1
-  l: { dx: -1, dy: 0 }, // Move left: decrease x by 1
-  d: { dx: 0, dy: 1 }, // Move down: increase y by 1
-  u: { dx: 0, dy: -1 }, // Move up: decrease y by 1
-};
+import type { Cardinal, Point } from "@/types";
+import { CARDINALS as moves, pointKey, move } from "@/utils";
 
 interface GuardState {
   position: Point;
@@ -102,12 +95,9 @@ function takeTurn(
     throw new Error(`Invalid facing direction: ${guard.facing}`);
   }
 
-  const newPoint: Point = {
-    x: startPoint.x + direction.dx,
-    y: startPoint.y + direction.dy,
-  };
+  const newPoint = move(startPoint, direction);
 
-  const newKey = pointToString(newPoint);
+  const newKey = pointKey(newPoint);
   const nextCell = lab.cells.get(newKey);
 
   if (nextCell === undefined) {
@@ -139,7 +129,7 @@ function p1(input: string): number | string {
     onState = on;
   }
 
-  return new Set(guardState.visited.map((p) => pointToString(p))).size;
+  return new Set(guardState.visited.map((p) => pointKey(p))).size;
 }
 
 function p2(_input: string): number | string {

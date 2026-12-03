@@ -1,6 +1,6 @@
 import { lines } from "@nbbaier/rudolph";
 
-import { addMaps, mapsAreEqual, Queue } from "@/utils/queue";
+import { addMaps, mapsAreEqual, Queue } from "@/utils";
 
 type JoltageMap = Map<number, number>;
 type Machine = ReturnType<typeof createMachine>;

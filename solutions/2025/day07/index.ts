@@ -1,5 +1,7 @@
 import { charGrid, defineSolution } from "@nbbaier/rudolph";
 
+import { increment, sum } from "@/utils";
+
 const isInside = (pos: number, width: number): boolean =>
   pos >= 0 && pos < width;
 
@@ -51,16 +53,16 @@ function p2(input: string): number | string {
       if (row[col] === "^") {
         const leftCol = col - 1;
         const rightCol = col + 1;
-        nextStateMap.set(leftCol, (nextStateMap.get(leftCol) ?? 0) + count);
-        nextStateMap.set(rightCol, (nextStateMap.get(rightCol) ?? 0) + count);
+        increment(nextStateMap, leftCol, count);
+        increment(nextStateMap, rightCol, count);
       } else {
-        nextStateMap.set(col, (nextStateMap.get(col) ?? 0) + count);
+        increment(nextStateMap, col, count);
       }
     }
     stateMap = nextStateMap;
   }
 
-  return [...stateMap.values()].reduce((a, b) => a + b, 0);
+  return sum(stateMap.values());
 }
 
 export default defineSolution({ p1, p2 });

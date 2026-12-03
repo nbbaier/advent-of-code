@@ -2,26 +2,18 @@ import crypto from "node:crypto";
 
 import { defineSolution } from "@nbbaier/rudolph";
 
-function p1(input: string): number | string {
+function mine(input: string, leadingZeroCount: number): number {
+  const prefix = "0".repeat(leadingZeroCount);
   let n = 1;
   while (true) {
     const hash = crypto.createHash("md5").update(`${input}${n}`).digest("hex");
-    if (hash.startsWith("00000")) {
+    if (hash.startsWith(prefix)) {
       return n;
     }
     n++;
   }
 }
-
-function p2(input: string): number | string {
-  let n = 1;
-  while (true) {
-    const hash = crypto.createHash("md5").update(`${input}${n}`).digest("hex");
-    if (hash.startsWith("000000")) {
-      return n;
-    }
-    n++;
-  }
-}
-
-export default defineSolution({ p1, p2 });
+export default defineSolution({
+  p1: (input) => mine(input, 5),
+  p2: (input) => mine(input, 6),
+});

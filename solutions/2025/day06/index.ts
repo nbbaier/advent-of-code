@@ -1,22 +1,6 @@
 import { defineSolution, lines } from "@nbbaier/rudolph";
 
-import { chars } from "@/utils";
-
-function transpose<T>(matrix: T[][]): T[][] {
-  if (!matrix.length || !matrix[0].length) {
-    return [];
-  }
-  const rows = matrix.length;
-  const cols = matrix[0].length;
-  const result = Array(cols);
-  for (let j = 0; j < cols; j++) {
-    result[j] = Array(rows);
-    for (let i = 0; i < rows; i++) {
-      result[j][i] = matrix[i][j];
-    }
-  }
-  return result;
-}
+import { chars, transpose, sum, product } from "@/utils";
 
 function p1(input: string): number | string {
   const problems = transpose<string>(
@@ -26,10 +10,7 @@ function p1(input: string): number | string {
   for (const p of problems) {
     const operation = p.pop() as string;
     const numbers = p.map(Number);
-    const result =
-      operation === "*"
-        ? numbers.reduce((a, c) => a * c, 1)
-        : numbers.reduce((a, c) => a + c, 0);
+    const result = operation === "*" ? product(numbers) : sum(numbers);
     total += result;
   }
 
@@ -74,9 +55,7 @@ function p2(input: string): number | string {
 
   return problems
     .map(({ operation, numbers }) =>
-      operation === "*"
-        ? numbers.reduce((a, c) => a * c, 1)
-        : numbers.reduce((a, c) => a + c, 0)
+      operation === "*" ? product(numbers) : sum(numbers)
     )
     .reduce((a, c) => a + c, 0);
 }

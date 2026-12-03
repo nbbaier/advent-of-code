@@ -1,108 +1,48 @@
 import { Graph } from "@dagrejs/graphlib";
 import { defineSolution, lines } from "@nbbaier/rudolph";
 
-function findAllPaths(graph: Graph, start: string, end: string): string[][] {
-  const paths: string[][] = [];
-  const visited = new Set<string>();
+import { countPaths } from "@/utils";
 
-  function dfs(current: string, path: string[]) {
-    if (current === end) {
-      paths.push([...path, current]);
-      return;
-    }
-
-    visited.add(current);
-    path.push(current);
-
-    const successors = graph.successors(current) || [];
-    for (const next of successors) {
-      if (!visited.has(next)) {
-        dfs(next, path);
-      }
-    }
-
-    path.pop();
-    visited.delete(current);
-  }
-
-  dfs(start, []);
-  return paths;
-}
-
-function countPathsWithRequired(
-  graph: Graph,
-  start: string,
-  end: string,
-  required: Set<string>
-): number {
-  const memo = new Map<string, number>();
-  const requiredKey = (visited: Set<string>) =>
-    [...required]
-      .filter((r) => visited.has(r))
-      .sort()
-      .join(",");
-
-  function dfs(current: string, visited: Set<string>): number {
-    if (current === end) {
-      // Check if all required nodes were visited
-      return [...required].every((r) => visited.has(r)) ? 1 : 0;
-    }
-
-    const key = `${current}:${requiredKey(visited)}`;
-    if (memo.has(key)) {
-      return memo.get(key)!;
-    }
-
-    let count = 0;
-    const newVisited = new Set(visited);
-    newVisited.add(current);
-
-    const successors = graph.successors(current) || [];
-    for (const next of successors) {
-      if (!visited.has(next)) {
-        count += dfs(next, newVisited);
-      }
-    }
-
-    memo.set(key, count);
-    return count;
-  }
-
-  return dfs(start, new Set());
-}
-
-function p1(input: string): number | string {
-  const data = lines(input).map((l) => {
-    const [node, edges] = l.split(":");
-    return { node, edges: edges.trim().split(" ") };
-  });
-
-  const g = new Graph({ directed: true });
-
-  for (const { node, edges } of data) {
-    for (const edge of edges) {
-      g.setEdge(node, edge);
+function parse(input: string, trimEdges: boolean): Graph {
+  const graph = new Graph({ directed: true });
+  for (const line of lines(input)) {
+    const [node, edges] = line.split(":");
+    for (const edge of (trimEdges ? edges.trim() : edges).split(" ")) {
+      graph.setEdge(node, edge);
     }
   }
-
-  return findAllPaths(g, "you", "out").length;
+  return graph;
 }
-
-function p2(input: string): number | string {
-  const data = lines(input).map((l) => {
-    const [node, edges] = l.split(":");
-    return { node, edges: edges.split(" ") };
-  });
-
-  const g = new Graph({ directed: true });
-
-  for (const { node, edges } of data) {
-    for (const edge of edges) {
-      g.setEdge(node, edge);
-    }
+function p1(input: string): number {
+  const graph = parse(input, true);
+  return countPaths(
+    "you",
+    (node) => graph.successors(node) ?? [],
+    (node) => node === "out",
+    (node) => node
+  );
+}
+function p2(input: string): number {
+  const graph = parse(input, false);
+  interface Visit {
+    node: string;
+    dac: boolean;
+    fft: boolean;
   }
-
-  return countPathsWithRequired(g, "svr", "out", new Set(["dac", "fft"]));
+  const next = ({ node, dac, fft }: Visit): Visit[] =>
+    (graph.successors(node) ?? []).map((successor) => ({
+      node: successor,
+      dac: dac || successor === "dac",
+      fft: fft || successor === "fft",
+    }));
+  // Reaching out ends a path even if its required nodes were not visited.
+  const successors = (visit: Visit) =>
+    visit.node === "out" ? [] : next(visit);
+  return countPaths(
+    { node: "svr", dac: false, fft: false },
+    successors,
+    (visit) => visit.node === "out" && visit.dac && visit.fft,
+    ({ node, dac, fft }) => JSON.stringify([node, dac, fft])
+  );
 }
-
 export default defineSolution({ p1, p2 });

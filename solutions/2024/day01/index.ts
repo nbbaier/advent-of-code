@@ -1,5 +1,7 @@
 import { defineSolution, ints, lines } from "@nbbaier/rudolph";
 
+import { frequencies, sum } from "@/utils";
+
 /**
  * Parses a string of data into two lists of numbers.
  *
@@ -44,9 +46,8 @@ function p1(input: string): number | string {
 function p2(input: string): number | string {
   const { left, right } = createLists(input);
 
-  const total = left
-    .map((n) => n * right.filter((el) => el === n).length)
-    .reduce((a, c) => a + c);
+  const counts = frequencies(right);
+  const total = sum(left.map((n) => n * (counts.get(n) ?? 0)));
 
   return total;
 }

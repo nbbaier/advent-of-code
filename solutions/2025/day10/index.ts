@@ -1,6 +1,6 @@
 import { defineSolution, lines } from "@nbbaier/rudolph";
 
-import { chars } from "@/utils";
+import { chars, combinations } from "@/utils";
 
 type Machine = ReturnType<typeof createMachine>;
 type BtnState = "." | "#";
@@ -49,38 +49,6 @@ function createMachine(input: string[]) {
   };
 }
 
-function getCombinations<T>(array: T[], n: number): T[][] {
-  const result: T[][] = [];
-
-  if (n === 0) {
-    return [[]];
-  }
-
-  if (n > array.length) {
-    return [];
-  }
-
-  if (n === array.length) {
-    return [array];
-  }
-
-  function backtrack(start: number, current: T[]): void {
-    if (current.length === n) {
-      result.push([...current]);
-      return;
-    }
-
-    for (let i = start; i <= array.length - (n - current.length); i++) {
-      current.push(array[i]);
-      backtrack(i + 1, current);
-      current.pop();
-    }
-  }
-
-  backtrack(0, []);
-  return result;
-}
-
 function p1(input: string): number | string {
   const machines: Machine[] = lines(input)
     .map((line) => line.split(" "))
@@ -93,7 +61,7 @@ function p1(input: string): number | string {
     let comboLength = 1;
     let targetReached = false;
     while (!targetReached) {
-      for (const combo of getCombinations(buttons, comboLength)) {
+      for (const combo of combinations(buttons, comboLength)) {
         let state = [...initialLights];
         for (const btn of combo) {
           state = applyBtn(btn, state);

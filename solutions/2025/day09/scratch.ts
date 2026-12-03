@@ -1,7 +1,7 @@
 import { lines } from "@nbbaier/rudolph";
 
 import type { Point } from "@/types";
-import { createPairs, pairwise } from "@/utils";
+import { pairs, pairwise } from "@/utils";
 
 const input = await Bun.file("./input.txt").text();
 
@@ -34,7 +34,7 @@ function main() {
     .map((p) => p.split(",").map(Number) as [number, number])
     .map(([x, y]) => ({ x, y }));
 
-  const corners = [...createPairs(tiles)];
+  const corners = [...pairs(tiles)];
 
   const areas = corners
     .map((c) => ({

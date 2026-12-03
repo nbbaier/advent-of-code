@@ -1,49 +1,6 @@
 import { defineSolution } from "@nbbaier/rudolph";
 
-import type { Point } from "@/types";
-import { pointToString, stringToPoint, Grid } from "@/utils";
-
-export function dfs(grid: Grid, start: Point) {
-  const { rows, cols } = grid;
-  const startValue = grid.getPointValue(start);
-
-  const stack = [start];
-  const visited = new Set<string>();
-  const result = [];
-
-  const directions = [
-    { x: 1, y: 0 }, // right
-    { x: -1, y: 0 }, // left
-    { x: 0, y: 1 }, // down
-    { x: 0, y: -1 }, // up
-  ];
-
-  while (stack.length) {
-    const current = stack.pop();
-    if (!current) {
-      continue;
-    }
-    const pointKey = pointToString(current);
-
-    if (!visited.has(pointKey)) {
-      visited.add(pointKey);
-      result.push(pointKey);
-
-      for (const dir of directions) {
-        const newPoint = { x: current.x + dir.x, y: current.y + dir.y };
-        if (
-          !grid.checkOutOfBounds(newPoint) &&
-          grid.getPointValue(newPoint) === startValue &&
-          !visited.has(pointToString(newPoint))
-        ) {
-          stack.push(newPoint);
-        }
-      }
-    }
-  }
-
-  return result;
-}
+import { CARDINALS, connectedRegions, Grid, pointKey } from "@/utils";
 
 function getCoordinates(side: string, direction: "h" | "v") {
   const cleanSide = side.replaceAll(/\(|\)/g, "");
@@ -56,7 +13,7 @@ function getCoordinates(side: string, direction: "h" | "v") {
   return Number(x);
 }
 
-export function sortSegments(segments: Set<string>): {
+function sortSegments(segments: Set<string>): {
   hSegments: Set<string>;
   vSegments: Set<string>;
 } {
@@ -78,7 +35,7 @@ export function sortSegments(segments: Set<string>): {
   return { hSegments, vSegments };
 }
 
-export function isStraight(region: string[]) {
+function isStraight(region: string[]) {
   const xDim = new Set<number>();
   const yDim = new Set<number>();
 
@@ -91,7 +48,7 @@ export function isStraight(region: string[]) {
   return xDim.size === 1 || yDim.size === 1;
 }
 
-export function createSideCount(segments: Set<string>, direction: "h" | "v") {
+function createSideCount(segments: Set<string>, direction: "h" | "v") {
   let sideCount = 0;
 
   const coords = [
@@ -194,23 +151,18 @@ function createSides(
   return sides;
 }
 
-export function getPerimeterSegments(region: string[]): Set<string> {
+function getPerimeterSegments(region: string[]): Set<string> {
   const segments = new Set<string>();
-  const directions = [
-    { dx: -1, dy: 0 }, // left
-    { dx: 0, dy: -1 }, // up
-    { dx: 0, dy: 1 }, // down
-    { dx: 1, dy: 0 }, // right
-  ];
+  const members = new Set(region);
 
   for (const square of region) {
     const [x, y] = square.split(",").map(Number);
 
-    for (const dir of directions) {
+    for (const dir of Object.values(CARDINALS)) {
       const adjX = x + dir.dx;
       const adjY = y + dir.dy;
 
-      if (!region.includes(`${adjX},${adjY}`)) {
+      if (!members.has(`${adjX},${adjY}`)) {
         segments.add(`(${x},${y}) | (${adjX},${adjY})`);
       }
     }
@@ -219,83 +171,27 @@ export function getPerimeterSegments(region: string[]): Set<string> {
   return segments;
 }
 
-export function getUniqueRegions(regions: string[][]): string[][] {
-  return [...new Set(regions.map((region) => JSON.stringify(region)))].map(
-    (region) => JSON.parse(region)
-  );
-}
-
-function p1(input: string): number | string {
-  const grid = new Grid(input);
-
-  const { rows, cols } = grid;
-
-  const regions: string[][] = [];
-
-  for (let x = 0; x < cols; x++) {
-    for (let y = 0; y < rows; y++) {
-      regions.push(dfs(grid, { x, y }).sort());
-    }
-  }
-
-  const unique = getUniqueRegions(regions).map((region) => {
-    const point = stringToPoint(region[0]);
-    const type = grid.getPointValue(point);
-    const perimSegments = getPerimeterSegments(region);
-    const perimeter = perimSegments.size;
+function solve(input: string, countSides: boolean): number {
+  const grid = Grid.fromInput(input);
+  return connectedRegions(grid).reduce((total, points) => {
+    const region = points.map(pointKey).sort();
     const area = region.length;
-    const price = perimeter * area;
-
-    return {
-      type,
-      region,
-      perimeter,
-      area,
-      price,
-    };
-  });
-  return unique.reduce((a, c) => a + c.price, 0);
-}
-
-function p2(input: string): number | string {
-  const grid = new Grid(input);
-  const { rows, cols } = grid;
-
-  const regions: string[][] = [];
-
-  for (let x = 0; x < cols; x++) {
-    for (let y = 0; y < rows; y++) {
-      regions.push(dfs(grid, { x, y }).sort());
-    }
-  }
-
-  const unique = getUniqueRegions(regions).map((region) => {
-    const point = stringToPoint(region[0]);
-    const type = grid.getPointValue(point);
-    const area = region.length;
-
-    if (area <= 2 || isStraight(region)) {
-      const sides = 4;
-      return {
-        type,
-        region,
-        area,
-        sides,
-        price: area * sides,
-        calculated: false,
-      };
-    }
-
     const segments = getPerimeterSegments(region);
-    const { vSegments, hSegments } = sortSegments(segments);
-    const hSideResult = createSideCount(hSegments, "h");
-    const vSideResult = createSideCount(vSegments, "v");
-    const sides = hSideResult.sideCount + vSideResult.sideCount;
-
-    return { type, region, area, sides, price: area * sides, calculated: true };
-  });
-
-  return unique.reduce((a, c) => a + c.price, 0);
+    let measure = segments.size;
+    if (countSides) {
+      if (area <= 2 || isStraight(region)) {
+        measure = 4;
+      } else {
+        const { vSegments, hSegments } = sortSegments(segments);
+        measure =
+          createSideCount(hSegments, "h").sideCount +
+          createSideCount(vSegments, "v").sideCount;
+      }
+    }
+    return total + area * measure;
+  }, 0);
 }
-
-export default defineSolution({ p1, p2 });
+export default defineSolution({
+  p1: (input) => solve(input, false),
+  p2: (input) => solve(input, true),
+});

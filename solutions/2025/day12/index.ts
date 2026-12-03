@@ -7,7 +7,13 @@ import {
   ints,
 } from "@nbbaier/rudolph";
 
-import { chars } from "@/utils";
+import {
+  chars,
+  flipHorizontal,
+  flipVertical,
+  rotateClockwise,
+  rotateCounterClockwise,
+} from "@/utils";
 
 class Shape {
   size: number;
@@ -18,48 +24,23 @@ class Shape {
     this.variants = this.getPatternVariants(input);
   }
 
-  operations: ((input: string) => string)[] = [
-    this.rotateClockwise.bind(this),
-    this.rotateCounterClockwise.bind(this),
-    this.flipHorizontal.bind(this),
-    this.flipVertical.bind(this),
-  ];
-
-  rotateClockwise(input: string): string {
-    const grid = charGrid(input);
-    const size = grid.length;
-    return grid
-      .map((_, row) => grid.map((_, col) => grid[size - 1 - col][row]).join(""))
-      .join("\n");
-  }
-
-  rotateCounterClockwise(input: string): string {
-    const grid = charGrid(input);
-    const size = grid.length;
-    return grid
-      .map((_, row) => grid.map((_, col) => grid[col][size - 1 - row]).join(""))
-      .join("\n");
-  }
-
-  flipHorizontal(input: string): string {
-    return lines(input)
-      .map((line) => [...line].reverse().join(""))
-      .join("\n");
-  }
-
-  flipVertical(input: string): string {
-    return lines(input).toReversed().join("\n");
-  }
-
   getPatternVariants(input: string): string[] {
-    const trimmed = input.trim();
-    const rawVariants = [];
-    for (const operation of this.operations) {
-      const variant = operation(trimmed);
-      rawVariants.push(variant);
-    }
-
-    return [...new Set(rawVariants)];
+    const cells = charGrid(input.trim());
+    const operations = [
+      rotateClockwise,
+      rotateCounterClockwise,
+      flipHorizontal,
+      flipVertical,
+    ];
+    return [
+      ...new Set(
+        operations.map((operation) =>
+          operation(cells)
+            .map((row) => row.join(""))
+            .join("\n")
+        )
+      ),
+    ];
   }
 }
 

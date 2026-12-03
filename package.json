@@ -9,7 +9,8 @@
     "refresh": "rudolph refresh --force",
     "check": "vitest run",
     "watch": "vitest watch",
-    "fix": "bun --bun ultracite fix"
+    "fix": "bun --bun ultracite fix",
+    "check:utils": "vitest run src/utils"
   },
   "dependencies": {
     "@dagrejs/graphlib": "^4.0.8",

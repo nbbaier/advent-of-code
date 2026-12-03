@@ -3,29 +3,23 @@ import { DefaultDictionary as DDict } from "typescript-collections";
 
 import { leftTurnMap, rightTurnMap } from "@/constants";
 import type { Cardinal, Point } from "@/types";
-import {
-  getNeighbors,
-  includesObject,
-  Grid,
-  pointToString,
-  stringToPoint,
-} from "@/utils";
+import { Grid, pointKey, manhattan, CARDINALS } from "@/utils";
 
 function p1(input: string): number | string {
-  const grid = new Grid(input);
-  const startEntry = grid.getPointsWithValue("S")[0];
-  const endEntry = grid.getPointsWithValue("E")[0];
+  const grid = Grid.fromInput(input);
+  const startEntry = grid.findAll("S")[0];
+  const endEntry = grid.findAll("E")[0];
 
   if (!startEntry || !endEntry) {
     throw new Error("Start point or end point not found in the grid");
   }
-  grid.updatePointValue(startEntry, ".");
-  grid.updatePointValue(endEntry, ".");
+  grid.set(startEntry, ".");
+  grid.set(endEntry, ".");
 
-  const start = stringToPoint(startEntry);
-  const target = stringToPoint(endEntry);
+  const start = startEntry;
+  const target = endEntry;
 
-  const shortestPath = findShortestPath(start, target, grid.points, "r");
+  const shortestPath = findShortestPath(start, target, grid, "r");
 
   return shortestPath ? shortestPath.score : 0;
 }
@@ -37,10 +31,6 @@ function p2(_input: string): number | string {
 export default defineSolution({ p1, p2 });
 
 type State = [Point, Cardinal];
-
-function distanceToTarget(start: Point, target: Point): number {
-  return Math.abs(start.x - target.x) + Math.abs(start.y - target.y);
-}
 
 function smallestFScore(
   fScore: DDict<State, number>,
@@ -73,21 +63,16 @@ function rotationCost(from: Cardinal, to: Cardinal): number {
 }
 
 function getNextDirection(current: Point, neighor: Point) {
-  const next = new Map<string, Cardinal>([
-    ["0,-1", "u"],
-    ["0,1", "d"],
-    ["1,0", "r"],
-    ["-1,0", "l"],
-  ]);
-  return next.get(
-    `${neighor.x - current.x},${neighor.y - current.y}`
-  ) as Cardinal;
+  return (Object.keys(CARDINALS) as Cardinal[]).find((label) => {
+    const { dx, dy } = CARDINALS[label];
+    return neighor.x - current.x === dx && neighor.y - current.y === dy;
+  })!;
 }
 
 function findShortestPath(
   start: Point,
   target: Point,
-  grid: Map<string, string>,
+  grid: Grid,
   direction: Cardinal
 ): { path: State[]; score: number } | undefined {
   const openSet = new Set<string>();
@@ -104,7 +89,7 @@ function findShortestPath(
   );
 
   gScore.setValue([start, direction], 0);
-  fScore.setValue([start, direction], distanceToTarget(start, target));
+  fScore.setValue([start, direction], manhattan(start, target));
   while (openSet.size > 0) {
     const [current, direction] = smallestFScore(fScore, openSet);
     if (JSON.stringify(current) === JSON.stringify(target)) {
@@ -134,7 +119,7 @@ function findShortestPath(
         gScore.setValue([neighbor, nextDirection], tentativeGScore);
         fScore.setValue(
           [neighbor, nextDirection],
-          tentativeGScore + distanceToTarget(neighbor, target)
+          tentativeGScore + manhattan(neighbor, target)
         );
         openSet.add(JSON.stringify([neighbor, nextDirection]));
       }
@@ -161,16 +146,14 @@ function reconstructPath(cameFrom: Map<string, string>, _item: State): State[] {
   return path.reverse();
 }
 
-function getValidNeighbors(
-  current: Point,
-  grid: Map<string, string>,
-  path: State[]
-): Point[] {
-  const neighbors = getNeighbors(current);
+function getValidNeighbors(current: Point, grid: Grid, path: State[]): Point[] {
+  const adjacent = grid.neighbors(current);
   const _path = path.map(([coord, _]) => coord);
 
-  return neighbors.filter((neighbor) => {
-    const value = grid.get(pointToString(neighbor));
-    return value === "." && !includesObject(_path, neighbor);
+  return adjacent.filter((neighbor) => {
+    const value = grid.get(neighbor);
+    return (
+      value === "." && !_path.some((p) => pointKey(p) === pointKey(neighbor))
+    );
   });
 }

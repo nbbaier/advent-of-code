@@ -1,7 +1,7 @@
 import { defineSolution, lines } from "@nbbaier/rudolph";
 
 import type { Point } from "@/types";
-import { createPairs, pairwise } from "@/utils";
+import { pairs, pairwise } from "@/utils";
 
 const intersects = (c1: Point, c2: Point, line: [Point, Point]) => {
   const rectLeft = Math.min(c1.x, c2.x);
@@ -32,7 +32,7 @@ function p1(input: string): number | string {
     .map((p) => p.split(",").map(Number))
     .map(([x, y]) => ({ x, y }));
 
-  const corners = [...createPairs(tiles)];
+  const corners = [...pairs(tiles)];
 
   const areas = corners.map(
     (c) => (Math.abs(c[1].x - c[0].x) + 1) * (Math.abs(c[1].y - c[0].y) + 1)
@@ -46,7 +46,7 @@ function p2(input: string): number | string {
     .map((p) => p.split(",").map(Number))
     .map(([x, y]) => ({ x, y }));
 
-  const corners = [...createPairs(tiles)];
+  const corners = [...pairs(tiles)];
 
   const areas = corners
     .map((c) => ({

@@ -37,17 +37,20 @@ Setup creates `aoc/<year>/dayNN/index.ts` and an empty `sample.txt`, and downloa
 
 ## Tests
 
-Rudolph does not create Vitest files. Add `aoc/<year>/dayNN/dayNN.test.ts` manually after setup, using an existing day's test as a starting point. Update its `year` and `day` constants to load the new day's sample, put sample data in `sample.txt`, and replace the example expected answers with the puzzle's values. The shared `@/utils/test` helpers and Vitest alias remain available.
+Rudolph does not create Vitest files. Add `aoc/<year>/dayNN/dayNN.test.ts` manually after setup, using an existing day's test as a starting point. Update its `year` and `day` constants to load the new day's sample, put sample data in `sample.txt`, and replace the example expected answers with the puzzle's values. Use `runTests` from `@nbbaier/rudolph/test` for sample assertions. Shared puzzle helpers are documented in the [toolkit catalog](docs/toolkit.md).
 
 ```bash
 bun run check
 bun run watch
+
+# Test shared helpers independently of puzzle solutions
+bun run check:utils
 ```
 
 ## Project structure
 
 - `aoc/<year>/dayNN/`: solutions, tests, and puzzle files
-- `src/`: shared types and utilities used by historical solutions and tests
+- `src/`: shared types and [puzzle utilities](docs/toolkit.md)
 
 ## License
 

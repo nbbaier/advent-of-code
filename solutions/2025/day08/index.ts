@@ -1,6 +1,6 @@
 import { defineSolution, lines } from "@nbbaier/rudolph";
 
-import { createPairs } from "@/utils/solutions";
+import { pairs } from "@/utils";
 
 export class UnionFind {
   private parent: number[];
@@ -83,7 +83,7 @@ function distance3d(
 function p1(input: string): number | string {
   const junctionBoxes = lines(input).map((p) => createPosition(p));
 
-  const pairs = [...createPairs(junctionBoxes)]
+  const pointPairs = [...pairs(junctionBoxes)]
     .map(([p1, p2]) => ({
       pair: [p1.str, p2.str] as [string, string],
       dist: distance3d(p1.obj, p2.obj),
@@ -99,7 +99,7 @@ function p1(input: string): number | string {
     boxToIndex.set(junctionBoxes[i].str, i);
   }
 
-  for (const pair of pairs.slice(0, connectionCount)) {
+  for (const pair of pointPairs.slice(0, connectionCount)) {
     const idx1 = boxToIndex.get(pair.pair[0])!;
     const idx2 = boxToIndex.get(pair.pair[1])!;
     uf.union(idx1, idx2);
@@ -116,14 +116,14 @@ function p1(input: string): number | string {
 function p2(input: string): number | string {
   const junctionBoxes = lines(input).map((p) => createPosition(p));
 
-  const pairs = [
-    ...createPairs(junctionBoxes).map(([p1, p2]) => ({
+  const pointPairs = [
+    ...pairs(junctionBoxes).map(([p1, p2]) => ({
       pair: [p1.str, p2.str],
       dist: distance3d(p1.obj, p2.obj),
     })),
   ];
 
-  const shortestPairs = pairs.sort((a, b) => a.dist - b.dist).slice(0, 10);
+  const shortestPairs = pointPairs.sort((a, b) => a.dist - b.dist).slice(0, 10);
 
   const uf = new UnionFind(junctionBoxes.length);
   const boxToIndex = new Map<string, number>();
@@ -134,7 +134,7 @@ function p2(input: string): number | string {
   let groupCount = uf.getGroups().length;
   let latestPair: [string, string] = ["", ""];
 
-  for (const pair of pairs.sort((a, b) => a.dist - b.dist)) {
+  for (const pair of pointPairs.sort((a, b) => a.dist - b.dist)) {
     latestPair = pair.pair as [string, string];
 
     const idx1 = boxToIndex.get(pair.pair[0])!;

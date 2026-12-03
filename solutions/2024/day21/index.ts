@@ -1,7 +1,7 @@
 import { defineSolution, lines } from "@nbbaier/rudolph";
 
 import type { Point } from "@/types";
-import { checkOutOfBounds, getNeighbors } from "@/utils";
+import { inBounds, neighbors } from "@/utils";
 
 function p1(input: string): number | string {
   const codes = lines(input);
@@ -34,13 +34,11 @@ function _findPaths(
 
     visited.add(key);
 
-    const neighbors = getNeighbors(current).filter(
-      (p) =>
-        !checkOutOfBounds(p.x, p.y, rows, cols) &&
-        !visited.has(JSON.stringify(p))
+    const adjacent = neighbors(current).filter(
+      (p) => inBounds(p, rows, cols) && !visited.has(JSON.stringify(p))
     );
 
-    for (const next of neighbors) {
+    for (const next of adjacent) {
       path.push(next);
       dfs(next, path);
       path.pop();

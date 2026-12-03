@@ -16,41 +16,22 @@ function circularDistance<T>(items: readonly T[], from: T, to: T): number {
   return distance === 0 ? items.length : distance;
 }
 
-function p1(input: string): number | string {
-  const program = chars(input);
-
-  const start = "r";
-  let currentPosition = start;
-  let totalDistance = 0;
-
+function execute(program: string[]): number {
+  let position = "r";
+  let total = 0;
   for (const instruction of program) {
-    const distance = circularDistance(pattern, currentPosition, instruction);
-    totalDistance += distance;
-    currentPosition = instruction;
+    total += circularDistance(pattern, position, instruction);
+    position = instruction;
   }
-
-  return totalDistance;
+  return total;
 }
-
-function p2(input: string): number | string {
-  const program = chars(input);
-
-  const start = "r";
-  let currentPosition = start;
-  let totalDistance = 0;
-
-  const sorted = program.sort(
-    (a, b) =>
-      circularDistance(pattern, start, b) - circularDistance(pattern, start, a)
-  );
-
-  for (const instruction of sorted) {
-    const distance = circularDistance(pattern, currentPosition, instruction);
-    totalDistance += distance;
-    currentPosition = instruction;
-  }
-
-  return totalDistance;
-}
-
-export default defineSolution({ p1, p2 });
+export default defineSolution({
+  p1: (input) => execute(chars(input)),
+  p2: (input) =>
+    execute(
+      chars(input).sort(
+        (a, b) =>
+          circularDistance(pattern, "r", b) - circularDistance(pattern, "r", a)
+      )
+    ),
+});

@@ -37,20 +37,14 @@ function mutate(
   return result;
 }
 
-function p1(input: string): number | string {
-  const stones = ints(input);
+function solve(input: string, blinkCount: number): number {
   const cache = new Map<string, number>();
-  return stones
-    .map((stone) => mutate(stone, 25, cache))
-    .reduce((a, v) => a + v, 0);
+  return ints(input).reduce(
+    (total, stone) => total + mutate(stone, blinkCount, cache),
+    0
+  );
 }
-
-function p2(input: string): number | string {
-  const stones = ints(input);
-  const cache = new Map<string, number>();
-  return stones
-    .map((stone) => mutate(stone, 75, cache))
-    .reduce((a, c) => a + c, 0);
-}
-
-export default defineSolution({ p1, p2 });
+export default defineSolution({
+  p1: (input) => solve(input, 25),
+  p2: (input) => solve(input, 75),
+});

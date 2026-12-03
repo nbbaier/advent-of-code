@@ -1,6 +1,6 @@
 import { defineSolution, lines } from "@nbbaier/rudolph";
 
-import { chars } from "@/utils";
+import { cartesianProduct } from "@/utils";
 
 /**
  * Represents a problem with an input and expected output.
@@ -52,56 +52,23 @@ function parse(input: string): Problem[] {
   });
 }
 
-function generateOpSets(n: number, ops: string[]): string[][] {
-  const operators: number = n - 1;
-  const totalCombinations: number = ops.length ** operators;
-
-  const combinations: string[][] = [];
-  for (let i = 0; i < totalCombinations; i++) {
-    const opDigits = i.toString(ops.length).padStart(operators, "0");
-    const opCombination = chars(opDigits).map(
-      (digit) => ops[Number.parseInt(digit, 10)]
-    );
-    combinations.push(opCombination);
-  }
-
-  return combinations;
-}
-
-function p1(input: string) {
-  const problems = parse(input);
-
-  const safe: Problem[] = [];
-  for (const problem of problems) {
-    const { input, output } = problem;
-    const opSets = generateOpSets(input.length, ["*", "+"]);
-    for (const opSet of opSets) {
-      if (evalExpr(input, opSet) === output) {
-        safe.push(problem);
-        break;
+function solve(input: string, operators: string[]): number {
+  return parse(input)
+    .filter(({ input: values, output }) => {
+      const pools = Array.from(
+        { length: Math.max(0, values.length - 1) },
+        () => operators
+      );
+      for (const operations of cartesianProduct(pools)) {
+        if (evalExpr(values, operations) === output) {
+          return true;
+        }
       }
-    }
-  }
-
-  return safe.reduce((acc, { output }) => acc + output, 0);
+      return false;
+    })
+    .reduce((total, problem) => total + problem.output, 0);
 }
-
-function p2(input: string) {
-  const problems = parse(input);
-
-  const safe: Problem[] = [];
-  for (const problem of problems) {
-    const { input, output } = problem;
-    const opSets = generateOpSets(input.length, ["*", "+", "||"]);
-    for (const opSet of opSets) {
-      if (evalExpr(input, opSet) === output) {
-        safe.push(problem);
-        break;
-      }
-    }
-  }
-
-  return safe.reduce((acc, { output }) => acc + output, 0);
-}
-
-export default defineSolution({ p1, p2 });
+export default defineSolution({
+  p1: (input) => solve(input, ["*", "+"]),
+  p2: (input) => solve(input, ["*", "+", "||"]),
+});
