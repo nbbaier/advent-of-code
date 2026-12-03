@@ -56,8 +56,17 @@ export class Grid {
     return `${point.x},${point.y}`;
   }
 
-  getPointValue(point: string): string | undefined {
-    return this.points.get(point);
+  getPointValue(point: string | Point): string | undefined {
+    if (typeof point === "string") {
+      return this.points.get(point);
+    }
+    return this.points.get(this.pointToString(point));
+  }
+
+  getPointsWithValue(value: string): string[] {
+    return [...this.points.entries()]
+      .filter(([_, v]) => v === value)
+      .map(([key]) => key);
   }
 
   updatePointValue(point: string, value: string): void {
