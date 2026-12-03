@@ -29,7 +29,7 @@ function p1(input: string): number | string {
     }
   }
 
-  return grid.findAll(true).length;
+  return grid.findAll((v) => v).length;
 }
 
 function p2(input: string): number | string {

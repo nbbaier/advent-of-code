@@ -58,9 +58,9 @@ export class Grid<T = string> {
     }
   }
 
-  findAll(value: T): Point[] {
+  findAll(predicate: (value: T) => boolean): Point[] {
     return [...this.entries()]
-      .filter(([, cell]) => Object.is(cell, value))
+      .filter(([, cell]) => predicate(cell))
       .map(([point]) => point);
   }
 
