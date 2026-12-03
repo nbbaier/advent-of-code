@@ -1,40 +1,24 @@
-import { defineSolution, lines } from "@nbbaier/rudolph";
+import { defineSolution } from "@nbbaier/rudolph";
 
-class Fish {
-  timer: number;
-  constructor(timer: number = 8) {
-    this.timer = timer;
+const TIMER_COUNT = 9;
+const RESET_TIMER = 6;
+
+function solve(input: string, days: number): number {
+  const counts = Array.from({ length: TIMER_COUNT }, () => 0);
+  for (const timer of input.trim().split(",").map(Number)) {
+    counts[timer]++;
   }
 
-  tick() {
-    this.timer--;
-    if (this.timer < 0) {
-      this.timer = 6;
-      return new Fish();
-    }
-    return null;
-  }
-}
-
-function p1(input: string): number | string {
-  const fish = input.trim().split(",").map(Number);
-  const fishList = fish.map((timer) => new Fish(timer));
-
-  for (let i = 0; i < 80; i++) {
-    const count = fishList.length;
-    for (let j = 0; j < count; j++) {
-      const newFish = fishList[j].tick();
-      if (newFish) {
-        fishList.push(newFish);
-      }
-    }
+  for (let day = 0; day < days; day++) {
+    const spawning = counts.shift() ?? 0;
+    counts.push(spawning);
+    counts[RESET_TIMER] += spawning;
   }
 
-  return fishList.length;
+  return counts.reduce((total, count) => total + count, 0);
 }
 
-function p2(_input: string): number | string {
-  return 0;
-}
-
-export default defineSolution({ p1, p2 });
+export default defineSolution({
+  p1: (input) => solve(input, 80),
+  p2: (input) => solve(input, 256),
+});
