@@ -34,8 +34,39 @@ function p1(input: string): number | string {
   return visited.size;
 }
 
-function p2(_input: string): number | string {
-  return 0;
+const createRope = (length: number) => {
+  const rope = Array.from({ length }, () => ({ x: 0, y: 0 }));
+  const visited = new Set<string>();
+  visited.add(pointKey(rope[0]));
+  return { rope, visited };
+};
+
+function p2(input: string): number | string {
+  const moves = lines(input);
+  const { rope, visited } = createRope(10);
+
+  for (const m of moves) {
+    const [dir, steps] = m.split(" ");
+
+    for (let step = 0; step < Number(steps); step++) {
+      rope[0] = move(rope[0], CARDINALS[dir.toLowerCase() as Cardinal], 1);
+
+      for (let i = 1; i < rope.length; i++) {
+        const ahead = rope[i - 1];
+        const knot = rope[i];
+        if (!adjacent(ahead, knot)) {
+          rope[i] = move(knot, {
+            dx: Math.sign(ahead.x - knot.x),
+            dy: Math.sign(ahead.y - knot.y),
+          });
+        }
+      }
+
+      visited.add(pointKey(rope.at(-1)!));
+    }
+  }
+
+  return visited.size;
 }
 
 export default defineSolution({ p1, p2 });
