@@ -49,11 +49,24 @@ function execTest(value: number, test: number) {
   return value % test === 0;
 }
 
-function execRelief(value: number) {
-  return Math.floor(value / 3);
+function execRelief(value: number, reflief: number) {
+  return Math.floor(value / reflief);
 }
 
-function execTurn(id: number, monkeys: Monkeys): Monkeys {
+function worryModulus(monkeys: Monkeys) {
+  let modulus = 1;
+  for (const monkey of monkeys.values()) {
+    modulus *= monkey.test;
+  }
+  return modulus;
+}
+
+function execTurn(
+  id: number,
+  relief: number,
+  modulus: number,
+  monkeys: Monkeys
+): Monkeys {
   const monkey = monkeys.get(id);
   if (!monkey) {
     throw new Error(`Monkey ${id} not found`);
@@ -62,43 +75,50 @@ function execTurn(id: number, monkeys: Monkeys): Monkeys {
   const { items } = monkey;
   while (items.length > 0) {
     const item = items.shift();
-    if (!item) {
+    if (item === undefined) {
       break;
     }
     const newItem = execOp(item, monkey.operation);
-    const reliefedItem = execRelief(newItem);
-    const testResult = execTest(reliefedItem, monkey.test);
+    const relievedItem = execRelief(newItem, relief);
+    const managedItem = relief === 1 ? relievedItem % modulus : relievedItem;
+    const testResult = execTest(managedItem, monkey.test);
     const target = testResult ? monkey.trueTarget : monkey.falseTarget;
-    monkeys.get(target)?.items.push(reliefedItem);
+    monkeys.get(target)?.items.push(managedItem);
     monkey.inspections++;
   }
 
   return monkeys;
 }
 
-function execRounds(monkeys: Monkeys, rounds: number): Monkeys {
+function execRounds(
+  monkeys: Monkeys,
+  relief: number,
+  modulus: number,
+  rounds: number
+): Monkeys {
   let currentMonkeys = monkeys;
+
   for (let i = 1; i <= rounds; i++) {
     for (const id of monkeys.keys()) {
-      currentMonkeys = execTurn(id, monkeys);
+      currentMonkeys = execTurn(id, relief, modulus, monkeys);
     }
   }
   return currentMonkeys;
 }
 
-function p1(input: string): number | string {
+function solve(input: string, relief: number, rounds: number): number {
   const monkeys = parseMonkeys(input);
-  const endMonkeys = execRounds(monkeys, 20);
-  return sort(
+  const endMonkeys = execRounds(monkeys, relief, worryModulus(monkeys), rounds);
+  const [one, two] = sort(
     [...endMonkeys.values().map((monkey) => monkey.inspections)],
     "desc"
-  )
-    .slice(0, 2)
-    .reduce((a, b) => a * b, 1);
+  ).slice(0, 2);
+  console.log(one, two);
+
+  return one * two;
 }
 
-function p2(_input: string): number | string {
-  return 0;
-}
-
-export default defineSolution({ p1, p2 });
+export default defineSolution({
+  p1: (input) => solve(input, 3, 20),
+  p2: (input) => solve(input, 1, 10_000),
+});
