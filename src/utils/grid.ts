@@ -18,7 +18,6 @@ export class Grid<T = string> {
     this.cells = cells.map((row) => [...row]);
   }
 
-  /** Parses characters without trimming significant spaces. */
   static fromInput(input: string): Grid<string> {
     return new Grid(charGrid(input));
   }
@@ -62,6 +61,10 @@ export class Grid<T = string> {
     return [...this.entries()]
       .filter(([, cell]) => predicate(cell))
       .map(([point]) => point);
+  }
+
+  draw(): string {
+    return this.cells.map((row) => row.join("")).join("\n");
   }
 
   clone(): Grid<T> {

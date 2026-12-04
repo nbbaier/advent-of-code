@@ -35,14 +35,14 @@ function parse(input: string): [Registers, number[]] {
   return [registers, program];
 }
 
-const createDivInstruction =
-  (target: "A" | "B" | "C"): Instruction =>
-  (registers: Registers, operand: number) => {
+function createDivInstruction(target: "A" | "B" | "C"): Instruction {
+  return (registers: Registers, operand: number) => {
     const numerator = registers.get("A") || 0;
     const denominator = 2 ** getComboValue(registers, operand);
     registers.set(target, Math.floor(numerator / denominator));
     return { registers };
   };
+}
 
 const adv = createDivInstruction("A");
 const bdv = createDivInstruction("B");

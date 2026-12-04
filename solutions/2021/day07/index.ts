@@ -2,7 +2,7 @@ import { defineSolution } from "@nbbaier/rudolph";
 
 import { getMiddleIndex } from "@/utils";
 
-function solve(input: string): number {
+function solve(input: string, fn: (n: number) => number): number {
   const positions = input.trim().split(",").map(Number);
   const sortedPositions = positions.sort((a, b) => a - b);
   const middleIndex = getMiddleIndex(positions);
@@ -11,13 +11,13 @@ function solve(input: string): number {
   }
   const target = positions[middleIndex];
   const fuelCost = positions.reduce(
-    (acc, position) => acc + Math.abs(position - target),
+    (acc, position) => acc + fn(Math.abs(position - target)),
     0
   );
   return fuelCost;
 }
 
 export default defineSolution({
-  p1: (input) => solve(input),
-  p2: (input) => solve(input),
+  p1: (input) => solve(input, (n) => n),
+  p2: (input) => solve(input, (n) => (n * (n + 1)) / 2),
 });

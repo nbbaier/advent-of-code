@@ -8,3 +8,4 @@ export * from "./text";
 export * from "./regions";
 export * from "./graph";
 export * from "./queue";
+export * from "./path";
