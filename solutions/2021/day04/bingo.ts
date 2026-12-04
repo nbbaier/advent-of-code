@@ -82,8 +82,6 @@ const bingoColumns = [
   ],
 ];
 
-export const bingoCombinations = [...bingoRows, ...bingoColumns];
-
 export class BingoCard extends Grid<Square> {
   private bingoCombinations: Point[][];
   public won: boolean = false;

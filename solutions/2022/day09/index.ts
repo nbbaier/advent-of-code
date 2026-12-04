@@ -22,12 +22,16 @@ function p1(input: string): number | string {
       head = move(head, CARDINALS[dir.toLowerCase() as Cardinal], 1);
 
       if (!adjacent(head, tail)) {
-        tail = move(tail, CARDINALS[dir.toLowerCase() as Cardinal], 1);
+        const tailDirection = {
+          dx: Math.sign(head.x - tail.x),
+          dy: Math.sign(head.y - tail.y),
+        };
+        tail = move(tail, tailDirection, 1);
         visited.add(pointKey(tail));
       }
     }
   }
-  return visited.size + 1;
+  return visited.size;
 }
 
 function p2(_input: string): number | string {
