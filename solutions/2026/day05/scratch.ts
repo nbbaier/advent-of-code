@@ -1,14 +1,25 @@
-import { cartesianProduct } from "@/utils";
+import { pushButton } from ".";
 
-const input = "[9] [*9] [/2] [1->9] [oct] [bksp]";
-const buttons = [...new Set(input.trim().split(/\s+/))];
-const result: string[][] = [];
+const btns = ["[9]", "[*9]", "[/2]", "[1->9]", "[oct]", "[bksp]"];
 
-for (let i = 1; i <= 3; i++) {
-  const pools = Array.from({ length: i }, () => buttons);
-  result.push(...cartesianProduct(pools));
+const reached = new Set<string>(["0"]);
+const queue = ["0"];
+
+while (queue.length > 0) {
+  const current = queue.pop()!;
+
+  for (const btn of btns) {
+    const next = pushButton(current, btn);
+    const display = next === "" ? "0" : next;
+
+    if (display.length > 4 || reached.has(display)) {
+      continue;
+    }
+
+    reached.add(display);
+    queue.push(display);
+  }
 }
 
-for (const combination of result) {
-  console.log(combination.join(" "));
-}
+const sum = [...reached].reduce((total, value) => total + Number(value), 0);
+console.log(reached.size, sum);
