@@ -37,3 +37,44 @@ export function* cartesianProduct<T>(
   }
   yield* select(0, []);
 }
+
+export function orderedCombinations<T>(items: readonly T[], n: number): T[][] {
+  if (!Number.isInteger(n) || n < 0) {
+    throw new RangeError("n must be a non-negative integer");
+  }
+  if (n > items.length) {
+    return [];
+  }
+
+  const results: T[][] = [];
+  const current: T[] = [];
+  const used = Array.from({ length: items.length }, () => false);
+
+  function visit(): void {
+    if (current.length === n) {
+      results.push([...current]);
+      return;
+    }
+
+    // Skip equal values at this position in the result.
+    const seen = new Set<T>();
+
+    for (const [i, value] of items.entries()) {
+      if (used[i] || seen.has(value)) {
+        continue;
+      }
+
+      seen.add(value);
+      used[i] = true;
+      current.push(value);
+
+      visit();
+
+      current.pop();
+      used[i] = false;
+    }
+  }
+
+  visit();
+  return results;
+}
