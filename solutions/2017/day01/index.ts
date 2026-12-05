@@ -1,27 +1,19 @@
 import { defineSolution } from "@nbbaier/rudolph";
 
-function solve(input: string): number {
+export function solve(input: string, steps: number): number {
   const digits = input.trim().split("").map(Number);
   let total = 0;
   for (let i = 0; i < digits.length; i++) {
-    if (i === digits.length - 1) {
-      if (digits[0] === digits[i]) {
-        total += digits[i];
-      }
-      continue;
-    }
-    if (input[i] === input[i + 1]) {
-      total += Number(input[i]);
+    const current = digits[i];
+    const next = digits[(i + steps) % digits.length];
+    if (current === next) {
+      total += current;
     }
   }
   return total;
 }
 
-function p2(_input: string): number | string {
-  return 0;
-}
-
 export default defineSolution({
-  p1: (input) => solve(input),
-  //   p2: (input) => solve(input),
+  p1: (input) => solve(input, 1),
+  p2: (input) => solve(input, Math.floor(input.length / 2)),
 });
