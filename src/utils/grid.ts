@@ -63,6 +63,10 @@ export class Grid<T = string> {
       .map(([point]) => point);
   }
 
+  getRowPoints(y: number): Point[] {
+    return Array.from({ length: this.cols }, (_, x) => ({ x, y }));
+  }
+
   draw(): string {
     return this.cells.map((row) => row.join("")).join("\n");
   }
