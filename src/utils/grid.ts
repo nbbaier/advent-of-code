@@ -49,6 +49,18 @@ export class Grid<T = string> {
     return neighbors(point, diagonal).filter((p) => this.inBounds(p));
   }
 
+  getCells(): T[][] {
+    return this.cells;
+  }
+
+  getPoints(): Point[] {
+    return this.cells.flatMap((row, y) => row.map((_, x) => ({ x, y })));
+  }
+
+  getCellMap(): Map<Point, T> {
+    return new Map(this.entries());
+  }
+
   *entries(): Generator<[Point, T]> {
     for (let y = 0; y < this.rows; y++) {
       for (let x = 0; x < this.cols; x++) {
@@ -63,12 +75,8 @@ export class Grid<T = string> {
       .map(([point]) => point);
   }
 
-  getRowPoints(y: number): Point[] {
-    return Array.from({ length: this.cols }, (_, x) => ({ x, y }));
-  }
-
-  draw(): string {
-    return this.cells.map((row) => row.join("")).join("\n");
+  draw(sep: string = ""): string {
+    return this.cells.map((row) => row.join(sep)).join("\n");
   }
 
   clone(): Grid<T> {
