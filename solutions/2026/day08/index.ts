@@ -1,31 +1,46 @@
 import { defineSolution, lines } from "@nbbaier/rudolph";
 
-const reverse = (str: string): string => [...str].reverse().join("");
+const blockStart = (step: number) => (step * (step - 1)) / 2;
 
-function step(input: string, n: number): string {
-  const index = n - 1;
-  const substring = input.slice(index, index + n);
-  return input + reverse(substring);
-}
+function stepForOffset(offset: number): number {
+  let stepNumber = Math.floor((1 + Math.sqrt(1 + 8 * offset)) / 2);
 
-function p1(_input: string): number | string {
-  const [seedLine, startLine, lengthLine] = lines(_input);
-  let seed = seedLine.split(": ")[1];
-  const passwordStart = Number.parseInt(startLine.split(": ")[1], 10);
-  const passwordLength = Number.parseInt(lengthLine.split(": ")[1], 10);
-  const reqLength = passwordStart + passwordLength - 1;
-
-  let stepNumber = 1;
-
-  while (seed.length < reqLength) {
-    seed = step(seed, stepNumber);
+  while (blockStart(stepNumber) > offset) {
+    stepNumber--;
+  }
+  while (blockStart(stepNumber + 1) <= offset) {
     stepNumber++;
   }
-  return seed.slice(passwordStart - 1, passwordStart + passwordLength - 1);
+
+  return stepNumber;
 }
 
-function p2(_input: string): number | string {
-  return 0;
+function charAt(seed: string, pos: number): string {
+  const seedLength = seed.length;
+  let currentPos = pos;
+
+  while (currentPos >= seedLength) {
+    const offset = currentPos - seedLength;
+    const stepNumber = stepForOffset(offset);
+    const offsetInBlock = offset - (stepNumber * (stepNumber - 1)) / 2;
+    currentPos = 2 * stepNumber - 2 - offsetInBlock;
+  }
+
+  return seed[currentPos];
 }
 
-export default defineSolution({ p1, p2 });
+function solve(input: string, padding: number = 0): string {
+  const [seedLine, startLine, lengthLine] = lines(input);
+  const seed = seedLine.split(": ")[1];
+  const passwordStart = Number.parseInt(startLine.split(": ")[1], 10) + padding;
+  const passwordLength = Number.parseInt(lengthLine.split(": ")[1], 10);
+
+  return Array.from({ length: passwordLength }, (_, index) =>
+    charAt(seed, passwordStart - 1 + index)
+  ).join("");
+}
+
+export default defineSolution({
+  p1: (input) => solve(input, 0),
+  p2: (input) => solve(input, 100_000_000_000_000),
+});
